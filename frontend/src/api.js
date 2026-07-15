@@ -21,3 +21,21 @@ export function fetchSkills() {
 export function fetchTimeline(range = 'all') {
   return getJson(`${BASE}/timeline?range=${range}`);
 }
+
+export function fetchBoard() {
+  return getJson(`${BASE}/board`);
+}
+
+export function fetchConfig() {
+  return getJson(`${BASE}/config`);
+}
+
+export async function saveBoardOverride(body) {
+  const res = await fetch(`${BASE}/board/override`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('override failed');
+  return res.json();
+}
