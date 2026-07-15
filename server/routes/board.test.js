@@ -43,3 +43,18 @@ test('GET /api/config exposes feature toggles', async () => {
   const res = await request(app).get('/api/config');
   expect(res.body.features.board).toBe(true);
 });
+
+test('POST /api/board/override short-circuits when board feature is disabled', async () => {
+  await request(app).post('/api/config').send({ features: { board: false } });
+  try {
+    const res = await request(app).post('/api/board/override').send({ id: 'whatever', column: 'inprogress' });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      enabled: false,
+      columns: { backlog: [], next: [], inprogress: [], done: [] },
+      counts: { backlog: 0, next: 0, inprogress: 0, done: 0 },
+    });
+  } finally {
+    await request(app).post('/api/config').send({ features: { board: true } });
+  }
+});

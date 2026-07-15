@@ -7,6 +7,10 @@ const { CLAUDE_HOME, CLAUDE_PROJECTS } = require('../lib/paths');
 
 const router = express.Router();
 
+function disabledBoard() {
+  return { enabled: false, columns: { backlog: [], next: [], inprogress: [], done: [] }, counts: { backlog: 0, next: 0, inprogress: 0, done: 0 } };
+}
+
 async function buildBoard() {
   const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
   const overrides = readState('board.json', { columns: {}, dismissed: [] });
@@ -23,12 +27,15 @@ async function buildBoard() {
 
 router.get('/', async (req, res) => {
   if (!isFeatureEnabled('board')) {
-    return res.json({ enabled: false, columns: { backlog: [], next: [], inprogress: [], done: [] }, counts: { backlog: 0, next: 0, inprogress: 0, done: 0 } });
+    return res.json(disabledBoard());
   }
   res.json(await buildBoard());
 });
 
 router.post('/override', async (req, res) => {
+  if (!isFeatureEnabled('board')) {
+    return res.json(disabledBoard());
+  }
   const { id, column, dismissed } = req.body || {};
   if (!id) return res.status(400).json({ error: 'id required' });
   const state = readState('board.json', { columns: {}, dismissed: [] });

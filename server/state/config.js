@@ -17,9 +17,12 @@ const DEFAULT_CONFIG = {
   scanOptOut: [],
 };
 
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function deepMerge(base, over) {
   const out = Array.isArray(base) ? [...base] : { ...base };
   for (const [k, v] of Object.entries(over || {})) {
+    if (DANGEROUS_KEYS.has(k)) continue;
     if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object') {
       out[k] = deepMerge(base[k], v);
     } else {

@@ -31,3 +31,16 @@ test('isFeatureEnabled reflects saved config', () => {
   expect(isFeatureEnabled('board')).toBe(false);
   expect(isFeatureEnabled('projects')).toBe(true);
 });
+
+test('saveConfig ignores __proto__ patch keys and does not pollute Object.prototype', () => {
+  const { saveConfig, loadConfig } = require('./config');
+  const patch = JSON.parse('{"__proto__": {"polluted": true}, "motion": "reduced"}');
+  const merged = saveConfig(patch);
+
+  expect({}.polluted).toBeUndefined();
+  expect(Object.prototype.polluted).toBeUndefined();
+  expect(merged.polluted).toBeUndefined();
+  // legitimate keys in the same patch still merge normally
+  expect(merged.motion).toBe('reduced');
+  expect(loadConfig().motion).toBe('reduced');
+});
