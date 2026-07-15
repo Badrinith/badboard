@@ -1,0 +1,24 @@
+const path = require('path');
+const { parseSessionFile } = require('./sessions');
+
+test('parses token totals and time bounds from a session file', async () => {
+  const file = path.join(__dirname, '__fixtures__', 'sample-session.jsonl');
+  const session = await parseSessionFile(file);
+
+  expect(session.sessionId).toBe('sess-1');
+  expect(session.projectDir).toBe('/Users/test/proj');
+  expect(session.messageCount).toBe(4);
+  expect(session.tokens).toEqual({ input: 25, output: 45, cacheCreation: 5, cacheRead: 103 });
+  expect(session.startTime).toBe('2026-07-01T10:00:00.000Z');
+  expect(session.endTime).toBe('2026-07-01T10:05:10.000Z');
+  expect(session.durationMs).toBe(310000);
+});
+
+test('skips malformed lines without throwing', async () => {
+  const file = path.join(__dirname, '__fixtures__', 'malformed-session.jsonl');
+  const session = await parseSessionFile(file);
+
+  expect(session.sessionId).toBe('sess-2');
+  expect(session.messageCount).toBe(2);
+  expect(session.tokens.input).toBe(1);
+});
