@@ -20,13 +20,13 @@ function assembleBoard({ claudeHome, sessions, overrides, now, scanOptOut }) {
 
   for (const file of memoryAndPlanFiles(claudeHome)) {
     const text = readText(file);
-    if (text) items.push(...extractPendingItems(text, file, '~/.claude'));
+    if (text !== null) items.push(...extractPendingItems(text, file, '~/.claude'));
   }
 
   const roots = projectRootsFromSessions(sessions).filter((r) => !optOut.has(r));
   for (const { file, root } of scanProjectDocs(roots)) {
     const text = readText(file);
-    if (text) items.push(...extractPendingItems(text, file, path.basename(root)));
+    if (text !== null) items.push(...extractPendingItems(text, file, path.basename(root)));
   }
 
   const cards = collapseItems(items);
