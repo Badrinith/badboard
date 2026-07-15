@@ -1,9 +1,11 @@
 const path = require('path');
 const express = require('express');
+const apiRouter = require('./routes/api');
 
 const app = express();
 const PORT = process.env.PORT || 4173;
 
+app.use('/api', apiRouter);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
