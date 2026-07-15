@@ -4,13 +4,14 @@ const path = require('path');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'build', 'dist', '.next', 'Pods', '.gradle', 'DerivedData']);
 
 function scanProjectDocs(roots, opts = {}) {
-  const maxDepth = opts.maxDepth || 3;
-  const maxBytes = opts.maxBytes || 512 * 1024;
+  const maxDepth = opts.maxDepth ?? 3;
+  const maxBytes = opts.maxBytes ?? 512 * 1024;
   const results = [];
 
   for (const root of roots) {
     if (!root || !fs.existsSync(root)) continue;
-    walk(root, root, 0);
+    const absRoot = path.resolve(root);
+    walk(absRoot, absRoot, 0);
   }
   return results;
 
