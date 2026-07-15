@@ -1,0 +1,23 @@
+const BASE = '/api';
+
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Request failed: ${url}`);
+  return res.json();
+}
+
+export function fetchSummary() {
+  return getJson(`${BASE}/summary`);
+}
+
+export function fetchProjects() {
+  return getJson(`${BASE}/projects`);
+}
+
+export function fetchSkills() {
+  return getJson(`${BASE}/skills`);
+}
+
+export function fetchTimeline(range = 'all') {
+  return getJson(`${BASE}/timeline?range=${range}`);
+}

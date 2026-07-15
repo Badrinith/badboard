@@ -6,6 +6,11 @@
     "doc": "docs"
   },
   "scripts": {
+    "dev:server": "node server/index.js",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently \"npm:dev:server\" \"npm:dev:frontend\"",
+    "build:frontend": "npm --prefix frontend run build",
+    "start": "npm run build:frontend && node server/index.js",
     "test": "jest"
   },
   "keywords": [],
