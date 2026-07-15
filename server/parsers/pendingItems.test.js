@@ -37,3 +37,20 @@ test('extractPendingItems reads checkboxes with checked state and heading', () =
   const scaffold = items.find((i) => i.title === 'Scaffold backend');
   expect(scaffold.checked).toBe(true);
 });
+
+test('item ids are unique per heading when titles match', () => {
+  const markdown = `## Heading A
+- [ ] Deploy the app
+
+## Heading B
+- [ ] Deploy the app`;
+
+  const items = extractPendingItems(markdown, '/test/file.md', 'Test');
+  expect(items).toHaveLength(2);
+  const item1 = items.find((i) => i.heading === 'Heading A');
+  const item2 = items.find((i) => i.heading === 'Heading B');
+  expect(item1).toBeDefined();
+  expect(item2).toBeDefined();
+  expect(item1.title).toBe(item2.title); // titles are identical
+  expect(item1.id).not.toBe(item2.id); // but ids must differ
+});

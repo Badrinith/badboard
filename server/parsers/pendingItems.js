@@ -64,7 +64,7 @@ function extractPendingItems(text, sourceFile, project) {
       const title = cleanTitle(cb[2]);
       if (!title) continue;
       items.push({
-        id: hashId(sourceFile, title),
+        id: hashId(sourceFile, `${heading || ''}::${title}`),
         title, project, sourceFile, heading,
         severity: severityFor(line),
         dueDate: parseDueDate(line, nowYear),
@@ -76,12 +76,13 @@ function extractPendingItems(text, sourceFile, project) {
 
     const bullet = line.match(/^\s*(?:[-*]\s+|\d+\.\s+)(.*)$/);
     if (bullet) {
-      const sev = severityFor(line) !== 'none' ? severityFor(line) : headingSeverity;
+      const lineSev = severityFor(line);
+      const sev = lineSev !== 'none' ? lineSev : headingSeverity;
       if (sev === 'none') continue; // only keep severity-signalled bullets
       const title = cleanTitle(bullet[1]);
       if (!title) continue;
       items.push({
-        id: hashId(sourceFile, title),
+        id: hashId(sourceFile, `${heading || ''}::${title}`),
         title, project, sourceFile, heading,
         severity: sev,
         dueDate: parseDueDate(line, nowYear),
