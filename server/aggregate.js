@@ -77,7 +77,7 @@ function computeProjects(sessions) {
 }
 
 function computeAchievements({ sessions, distinctSkillsUsed, distinctProjects }) {
-  const hasNightOwlSession = sessions.some((s) => s.startTime && new Date(s.startTime).getUTCHours() < 5);
+  const hasNightOwlSession = sessions.some((s) => s.startTime && new Date(s.startTime).getHours() < 5);
   const hasMarathon = sessions.some((s) => s.durationMs >= 4 * 60 * 60 * 1000);
 
   return [

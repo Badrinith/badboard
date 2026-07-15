@@ -40,7 +40,7 @@ test('computeProjects groups by projectDir and derives status', () => {
 });
 
 test('computeAchievements unlocks based on thresholds', () => {
-  const nightSession = session({ startTime: '2026-01-01T03:00:00.000Z' });
+  const nightSession = session({ startTime: new Date(2026, 0, 1, 3, 0, 0).toISOString() });
   const longSession = session({ durationMs: 5 * 60 * 60 * 1000 });
   const result = computeAchievements({
     sessions: [nightSession, longSession],
