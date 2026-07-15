@@ -22,6 +22,12 @@ function createFileCache() {
     set(filePath, value) {
       store.set(filePath, { mtime: statMtime(filePath), value });
     },
+    prune(activePaths) {
+      const active = new Set(activePaths);
+      for (const key of store.keys()) {
+        if (!active.has(key)) store.delete(key);
+      }
+    },
   };
 }
 

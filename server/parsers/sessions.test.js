@@ -1,5 +1,7 @@
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { parseSessionFile } = require('./sessions');
+const { parseSessionFile, listSessionFiles } = require('./sessions');
 
 test('parses token totals and time bounds from a session file', async () => {
   const file = path.join(__dirname, '__fixtures__', 'sample-session.jsonl');
@@ -21,4 +23,15 @@ test('skips malformed lines without throwing', async () => {
   expect(session.sessionId).toBe('sess-2');
   expect(session.messageCount).toBe(2);
   expect(session.tokens.input).toBe(1);
+});
+
+test('listSessionFiles returns full paths of .jsonl files under project folders', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'list-session-files-'));
+  const projectDir = path.join(root, '-Users-test-proj');
+  fs.mkdirSync(projectDir);
+  const expected = path.join(projectDir, 'sess-1.jsonl');
+  fs.writeFileSync(expected, '');
+  fs.writeFileSync(path.join(projectDir, 'not-a-session.txt'), '');
+
+  expect(listSessionFiles(root)).toEqual([expected]);
 });

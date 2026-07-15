@@ -62,27 +62,35 @@ function decodeProjectFolder(folderName) {
   return folderName.startsWith('-') ? folderName.replace(/-/g, '/') : folderName;
 }
 
-async function parseAllSessions(projectsRoot) {
+function listSessionFiles(projectsRoot) {
   if (!fs.existsSync(projectsRoot)) return [];
   const projectFolders = fs
     .readdirSync(projectsRoot, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name);
 
-  const sessions = [];
+  const files = [];
   for (const folder of projectFolders) {
     const folderPath = path.join(projectsRoot, folder);
-    const files = fs.readdirSync(folderPath).filter((f) => f.endsWith('.jsonl'));
-    for (const file of files) {
-      const full = path.join(folderPath, file);
-      try {
-        sessions.push(await parseSessionFile(full));
-      } catch (err) {
-        continue;
-      }
+    const sessionFiles = fs.readdirSync(folderPath).filter((f) => f.endsWith('.jsonl'));
+    for (const file of sessionFiles) {
+      files.push(path.join(folderPath, file));
+    }
+  }
+  return files;
+}
+
+async function parseAllSessions(projectsRoot) {
+  const files = listSessionFiles(projectsRoot);
+  const sessions = [];
+  for (const full of files) {
+    try {
+      sessions.push(await parseSessionFile(full));
+    } catch (err) {
+      continue;
     }
   }
   return sessions;
 }
 
-module.exports = { parseSessionFile, parseAllSessions, decodeProjectFolder };
+module.exports = { parseSessionFile, parseAllSessions, decodeProjectFolder, listSessionFiles };
