@@ -1,12 +1,11 @@
 const fs = require('fs');
-const path = require('path');
 const { STATE_DIR, stateFile, isInsideStateDir } = require('../lib/statePaths');
 
 function readState(name, fallback) {
   try {
     const raw = fs.readFileSync(stateFile(name), 'utf8');
     return JSON.parse(raw);
-  } catch (err) {
+  } catch {
     return fallback;
   }
 }

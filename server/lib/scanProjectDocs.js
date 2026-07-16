@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'build', 'dist', '.next', 'Pods', '.gradle', 'DerivedData']);
+const SKIP_FILES = new Set(['changelog.md', 'history.md', 'changes.md', 'releases.md']);
 
 function scanProjectDocs(roots, opts = {}) {
   const maxDepth = opts.maxDepth ?? 3;
@@ -26,9 +27,9 @@ function scanProjectDocs(roots, opts = {}) {
     for (const e of entries) {
       const full = path.join(dir, e.name);
       if (e.isDirectory()) {
-        if (SKIP_DIRS.has(e.name)) continue;
+        if (SKIP_DIRS.has(e.name) || e.name.startsWith('.')) continue;
         walk(full, root, depth + 1);
-      } else if (e.isFile() && e.name.endsWith('.md')) {
+      } else if (e.isFile() && e.name.endsWith('.md') && !SKIP_FILES.has(e.name.toLowerCase())) {
         try {
           if (fs.statSync(full).size <= maxBytes) results.push({ file: full, root });
         } catch (err) {
@@ -39,4 +40,4 @@ function scanProjectDocs(roots, opts = {}) {
   }
 }
 
-module.exports = { scanProjectDocs, SKIP_DIRS };
+module.exports = { scanProjectDocs, SKIP_DIRS, SKIP_FILES };

@@ -4,7 +4,7 @@ const path = require('path');
 function listMd(dir) {
   try {
     return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => path.join(dir, f));
-  } catch (err) {
+  } catch {
     return [];
   }
 }
@@ -14,9 +14,13 @@ function memoryAndPlanFiles(claudeHome) {
   const projectsRoot = path.join(claudeHome, 'projects');
   try {
     for (const entry of fs.readdirSync(projectsRoot, { withFileTypes: true })) {
-      if (entry.isDirectory()) files.push(...listMd(path.join(projectsRoot, entry.name, 'memory')));
+      if (entry.isDirectory()) {
+        const memoryFiles = listMd(path.join(projectsRoot, entry.name, 'memory'))
+          .filter((f) => path.basename(f).toLowerCase() !== 'memory.md');
+        files.push(...memoryFiles);
+      }
     }
-  } catch (err) {
+  } catch {
     /* no projects dir */
   }
   files.push(...listMd(path.join(claudeHome, 'plans')));

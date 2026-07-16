@@ -48,3 +48,14 @@ test('maxDepth: 0 returns only root-level .md files', () => {
   const found = scanProjectDocs([root], { maxDepth: 0 }).map((f) => path.basename(f.file)).sort();
   expect(found).toEqual(['ROOT.md']);
 });
+
+test('skips dot-directories and noisy changelog filenames', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-'));
+  fs.writeFileSync(path.join(root, 'README.md'), '# hi');
+  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), '# changelog');
+  fs.mkdirSync(path.join(root, '.superpowers'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.superpowers', 'x.md'), '# hidden');
+
+  const found = scanProjectDocs([root]).map((f) => path.basename(f.file)).sort();
+  expect(found).toEqual(['README.md']);
+});
