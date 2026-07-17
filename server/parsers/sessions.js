@@ -15,6 +15,7 @@ async function parseSessionFile(filePath) {
   const models = {};
   const tools = {};
   const filePaths = [];
+  const skills = {};
 
   for await (const line of rl) {
     if (!line.trim()) continue;
@@ -58,6 +59,9 @@ async function parseSessionFile(filePath) {
         if (block && block.type === 'tool_use' && block.name) {
           tools[block.name] = (tools[block.name] || 0) + 1;
         }
+        if (block && block.type === 'tool_use' && block.name === 'Skill' && block.input && typeof block.input.skill === 'string') {
+          skills[block.input.skill] = (skills[block.input.skill] || 0) + 1;
+        }
         if (block && block.type === 'tool_use' && block.input) {
           for (const key of ['file_path', 'path', 'notebook_path']) {
             const v = block.input[key];
@@ -83,6 +87,7 @@ async function parseSessionFile(filePath) {
     models,
     tools,
     filePaths,
+    skills,
   };
 }
 

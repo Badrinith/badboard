@@ -56,3 +56,12 @@ test('captures absolute file paths from tool_use inputs, keeping duplicates', as
     '/Users/test/other/b.md',
   ]);
 });
+
+test('captures per-skill invocation counts from Skill tool_use blocks', async () => {
+  const file = path.join(__dirname, '__fixtures__', 'skills-session.jsonl');
+  const session = await parseSessionFile(file);
+
+  expect(session.skills).toEqual({ 'superpowers:brainstorming': 2, init: 1 });
+  expect(session.tools.Skill).toBe(3);
+  expect(session.tools.Bash).toBe(1);
+});
