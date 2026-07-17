@@ -43,3 +43,13 @@ export async function saveBoardOverride(body) {
   if (!res.ok) throw new Error('override failed');
   return res.json();
 }
+
+export async function saveProjectStatus(body) {
+  const res = await fetch(`${BASE}/projects/override`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('status update failed');
+  return res.json();
+}
