@@ -12,6 +12,11 @@ function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
+export function shortName(id) {
+  const idx = id.indexOf(':');
+  return idx === -1 ? id : id.slice(idx + 1);
+}
+
 export function colorForFamily(family) {
   const idx = hashString(family) % PALETTE.length;
   return `var(${PALETTE[idx]})`;

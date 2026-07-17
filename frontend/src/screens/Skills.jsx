@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchSkills } from '../api';
 import SkillMap from './skills/SkillMap';
-import { colorForFamily } from './skills/layout';
-
-function shortName(id) {
-  const idx = id.indexOf(':');
-  return idx === -1 ? id : id.slice(idx + 1);
-}
+import { colorForFamily, shortName } from './skills/layout';
 
 export default function Skills() {
   const [data, setData] = useState(null);

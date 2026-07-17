@@ -1,10 +1,5 @@
 import { useMemo } from 'react';
-import { computeLayout, colorForFamily } from './layout';
-
-function shortName(id) {
-  const idx = id.indexOf(':');
-  return idx === -1 ? id : id.slice(idx + 1);
-}
+import { computeLayout, colorForFamily, shortName } from './layout';
 
 export default function SkillMap({ skills, links }) {
   const nodes = useMemo(() => computeLayout(skills), [skills]);

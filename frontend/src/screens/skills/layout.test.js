@@ -1,5 +1,13 @@
 import { test, expect } from 'vitest';
-import { colorForFamily, radiusFor, computeLayout } from './layout';
+import { colorForFamily, radiusFor, computeLayout, shortName } from './layout';
+
+test('shortName strips the colon prefix and everything before it', () => {
+  expect(shortName('superpowers:brainstorming')).toBe('brainstorming');
+});
+
+test('shortName returns the id unchanged if there is no colon', () => {
+  expect(shortName('init')).toBe('init');
+});
 
 test('colorForFamily is deterministic for the same family name', () => {
   expect(colorForFamily('superpowers')).toBe(colorForFamily('superpowers'));
