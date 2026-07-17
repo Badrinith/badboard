@@ -45,3 +45,14 @@ test('captures per-model token splits and tool counts, excluding <synthetic>', a
   expect(session.models['<synthetic>']).toBeUndefined();
   expect(session.tools).toEqual({ Bash: 2, Read: 1 });
 });
+
+test('captures absolute file paths from tool_use inputs, keeping duplicates', async () => {
+  const file = path.join(__dirname, '__fixtures__', 'paths-session.jsonl');
+  const session = await parseSessionFile(file);
+
+  expect(session.filePaths).toEqual([
+    '/Users/test/proj/a.js',
+    '/Users/test/proj/a.js',
+    '/Users/test/other/b.md',
+  ]);
+});

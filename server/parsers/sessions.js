@@ -14,6 +14,7 @@ async function parseSessionFile(filePath) {
   const tokens = { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 };
   const models = {};
   const tools = {};
+  const filePaths = [];
 
   for await (const line of rl) {
     if (!line.trim()) continue;
@@ -57,6 +58,12 @@ async function parseSessionFile(filePath) {
         if (block && block.type === 'tool_use' && block.name) {
           tools[block.name] = (tools[block.name] || 0) + 1;
         }
+        if (block && block.type === 'tool_use' && block.input) {
+          for (const key of ['file_path', 'path', 'notebook_path']) {
+            const v = block.input[key];
+            if (typeof v === 'string' && v.startsWith('/')) filePaths.push(v);
+          }
+        }
       }
     }
   }
@@ -75,6 +82,7 @@ async function parseSessionFile(filePath) {
     tokens,
     models,
     tools,
+    filePaths,
   };
 }
 
