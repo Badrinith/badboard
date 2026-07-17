@@ -109,6 +109,41 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .kc .m{display:flex;align-items:center;gap:8px;margin-top:9px;font-family:var(--mono);font-size:10px;color:var(--faint)}
 .kc .due{color:var(--crit)}
 
+/* ============ OVERVIEW / BENTO ============ */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:104px;gap:14px}
+.tile{background:linear-gradient(165deg,var(--elev),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:transform .5s var(--e),border-color .3s,box-shadow .5s}
+.tile:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 20px 40px -24px #000}
+.tile .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.tile .v{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tile .v small{font-size:14px;color:var(--dim);font-weight:600}
+.tile .sub{font-size:12px;color:var(--dim);margin-top:auto}
+.tile.hero{grid-column:span 5;grid-row:span 2;display:flex;flex-direction:column;
+  background:radial-gradient(120% 100% at 100% 0,color-mix(in srgb,var(--amber) 14%,transparent),transparent 55%),linear-gradient(165deg,var(--elev),var(--panel))}
+.lvl{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.lvl .big{font-size:58px;font-weight:800;letter-spacing:-.03em;font-family:var(--mono);line-height:1}
+.xpbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:16px;position:relative}
+.xpbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--amber),var(--teal));transition:width 1.4s var(--e) .3s}
+.hero .row{display:flex;gap:20px;margin-top:18px}
+.hero .row div{flex:1}.hero .row .k{margin-bottom:2px}.hero .row b{font-size:18px;font-family:var(--mono)}
+.tile.wide2{grid-column:span 4} .tile.wide3{grid-column:span 3} .tile.wide7{grid-column:span 7}
+.spark{position:absolute;left:0;right:0;bottom:0;height:40px;width:100%}
+.mini-donut{--p:70;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0);position:relative;flex:0 0 52px}
+.mini-donut::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--panel)}
+.mini-donut b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:12px}
+/* achievements */
+.ach{grid-column:span 7;grid-row:span 2;display:flex;flex-direction:column}
+.achstrip{display:flex;gap:12px;margin-top:14px;flex:1}
+.badge{flex:1;border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:8px;background:var(--panel);position:relative;transition:.4s var(--e)}
+.badge:hover{transform:translateY(-3px);border-color:var(--line2)}
+.badge .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:var(--elev2)}
+.badge .nm{font-size:12.5px;font-weight:700} .badge .ds{font-size:10.5px;color:var(--faint);font-family:var(--mono)}
+.badge.locked{opacity:.42} .badge.locked .ic{filter:grayscale(1)}
+.badge.new{border-color:var(--amber);background:radial-gradient(120% 120% at 50% 0,color-mix(in srgb,var(--amber) 16%,transparent),var(--panel) 60%);box-shadow:0 0 0 1px var(--amber),0 14px 30px -18px var(--amber)}
+.badge.new .ic{background:color-mix(in srgb,var(--amber) 22%,transparent)}
+.badge.new::before{content:"NEW";position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--ink);background:var(--amber);padding:2px 6px;border-radius:5px;font-weight:700}
+.badge.new::after{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(120deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:250% 100%;animation:shimmer 3.2s var(--e) infinite}
+@keyframes shimmer{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
+
 /* ============ STUB (unbuilt screens) ============ */
 .stub{border:1px dashed var(--line2);border-radius:var(--r);background:color-mix(in srgb,var(--panel) 60%,transparent);padding:28px;max-width:620px;display:flex;flex-direction:column;gap:8px}
 .stub-badge{align-self:flex-start;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--amber);border-radius:6px;padding:3px 9px;font-weight:700;margin-bottom:4px}
