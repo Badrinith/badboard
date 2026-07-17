@@ -4,14 +4,16 @@ const apiRouter = require('./routes/api');
 const boardRouter = require('./routes/board');
 const configRouter = require('./routes/config');
 const overviewRouter = require('./routes/overview');
+const projectsRouter = require('./routes/projects');
 
 const app = express();
 const PORT = process.env.PORT || 4173;
 
+app.use(express.json());
+app.use('/api/projects', projectsRouter);
 app.use('/api', apiRouter);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-app.use(express.json());
 app.use('/api/board', boardRouter);
 app.use('/api/config', configRouter);
 app.use('/api/overview', overviewRouter);

@@ -48,13 +48,6 @@ test('GET /api/summary returns totals, level, and mascot state', async () => {
   expect(res.body).toHaveProperty('mascotState');
 });
 
-test('GET /api/projects returns per-project aggregates', async () => {
-  const res = await request(app).get('/api/projects');
-  expect(res.status).toBe(200);
-  expect(res.body).toHaveLength(1);
-  expect(res.body[0].projectDir).toBe('/Users/test/proj');
-});
-
 test('GET /api/skills returns skill and plugin catalogs', async () => {
   const res = await request(app).get('/api/skills');
   expect(res.status).toBe(200);

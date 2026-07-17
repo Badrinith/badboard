@@ -40,11 +40,6 @@ router.get('/summary', async (req, res) => {
   });
 });
 
-router.get('/projects', async (req, res) => {
-  const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
-  res.json(computeProjects(sessions));
-});
-
 router.get('/skills', async (req, res) => {
   const claudeJson = loadClaudeJson(CLAUDE_JSON_PATH);
   const installedPlugins = loadInstalledPlugins(INSTALLED_PLUGINS_PATH);
