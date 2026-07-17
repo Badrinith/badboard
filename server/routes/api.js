@@ -1,9 +1,13 @@
+const os = require('os');
 const express = require('express');
 const { parseAllSessionsCached } = require('../parsers/sessionsCached');
 const { loadClaudeJson } = require('../parsers/claudeJson');
 const { loadInstalledPlugins } = require('../parsers/installedPlugins');
 const { buildSkillCatalog } = require('../parsers/skillCatalog');
 const { buildPluginCatalog } = require('../parsers/pluginCatalog');
+const { buildSkillLinks, attachEnrichment } = require('../skills/enrich');
+const { clearRootCache } = require('../projects/discover');
+const { isFeatureEnabled } = require('../state/config');
 const {
   computeSummary, filterSince, computeStreak, mascotState,
   xpFor, levelFor, xpForLevel, computeProjects, computeAchievements, computeWrapped,
@@ -41,11 +45,19 @@ router.get('/summary', async (req, res) => {
 });
 
 router.get('/skills', async (req, res) => {
+  if (!isFeatureEnabled('skills')) return res.json({ enabled: false, skills: [], plugins: [], links: [] });
+
   const claudeJson = loadClaudeJson(CLAUDE_JSON_PATH);
   const installedPlugins = loadInstalledPlugins(INSTALLED_PLUGINS_PATH);
+  const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
+  clearRootCache();
+  const catalog = buildSkillCatalog(CLAUDE_HOME, installedPlugins, claudeJson.skillUsage || {});
+
   res.json({
-    skills: buildSkillCatalog(CLAUDE_HOME, installedPlugins, claudeJson.skillUsage || {}),
+    enabled: true,
+    skills: attachEnrichment(catalog, sessions, os.homedir()),
     plugins: buildPluginCatalog(claudeJson.pluginUsage || {}, installedPlugins),
+    links: buildSkillLinks(sessions),
   });
 });
 

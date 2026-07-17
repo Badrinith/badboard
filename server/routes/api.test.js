@@ -27,6 +27,7 @@ beforeAll(() => {
 
   process.env.CLAUDE_HOME_OVERRIDE = claudeHome;
   process.env.CLAUDE_JSON_OVERRIDE = path.join(claudeHome, '..', 'claude.json');
+  process.env.DASHBOARD_STATE_OVERRIDE = fs.mkdtempSync(path.join(os.tmpdir(), 'dash-state-'));
 
   jest.resetModules();
   app = require('../index');
@@ -35,6 +36,7 @@ beforeAll(() => {
 afterAll(() => {
   delete process.env.CLAUDE_HOME_OVERRIDE;
   delete process.env.CLAUDE_JSON_OVERRIDE;
+  delete process.env.DASHBOARD_STATE_OVERRIDE;
 });
 
 const request = require('supertest');
@@ -48,10 +50,25 @@ test('GET /api/summary returns totals, level, and mascot state', async () => {
   expect(res.body).toHaveProperty('mascotState');
 });
 
-test('GET /api/skills returns skill and plugin catalogs', async () => {
+test('GET /api/skills returns enriched skill and plugin catalogs', async () => {
   const res = await request(app).get('/api/skills');
   expect(res.status).toBe(200);
-  expect(res.body.skills.find((s) => s.id === 'my-skill')).toBeTruthy();
+  expect(res.body.enabled).toBe(true);
+  const skill = res.body.skills.find((s) => s.id === 'my-skill');
+  expect(skill).toBeTruthy();
+  expect(skill.family).toBe('personal');
+  expect(Array.isArray(skill.usedIn)).toBe(true);
+  expect(Array.isArray(res.body.links)).toBe(true);
+});
+
+test('GET /api/skills returns an empty payload when the feature is off', async () => {
+  await request(app).post('/api/config').send({ features: { skills: false } });
+  try {
+    const res = await request(app).get('/api/skills');
+    expect(res.body).toEqual({ enabled: false, skills: [], plugins: [], links: [] });
+  } finally {
+    await request(app).post('/api/config').send({ features: { skills: true } });
+  }
 });
 
 test('GET /api/timeline returns wrapped stats and achievements', async () => {
