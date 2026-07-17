@@ -39,9 +39,15 @@ function mascotState(sessions) {
   return 'dormant';
 }
 
+// Tokens are scored per MILLION, not per thousand. Cache-read tokens dominate
+// real usage (billions), so tokens/1000 produced levels in the hundreds and put
+// every real user past the top title band instantly, making levels meaningless.
+// Per-million keeps the curve legible across a real history.
+const TOKENS_PER_XP = 1e6;
+
 function xpFor(sessions, distinctSkillsUsed) {
   const totalTokens = sessions.reduce((sum, s) => sum + tokenTotal(s), 0);
-  return sessions.length * 10 + distinctSkillsUsed * 50 + Math.floor(totalTokens / 1000);
+  return sessions.length * 10 + distinctSkillsUsed * 50 + Math.floor(totalTokens / TOKENS_PER_XP);
 }
 
 function xpForLevel(level) {

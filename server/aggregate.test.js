@@ -28,6 +28,13 @@ test('xpFor and levelFor produce increasing thresholds', () => {
   expect(xpFor([session({}), session({})], 3)).toBe(2 * 10 + 3 * 50);
 });
 
+test('xpFor scores tokens per million so real histories stay on a legible curve', () => {
+  const heavy = session({ tokens: { input: 2000000000, output: 0, cacheCreation: 0, cacheRead: 0 } });
+  // 2B tokens -> 2000 XP (not 2,000,000). 1 session * 10 + 0 skills + 2000.
+  expect(xpFor([heavy], 0)).toBe(10 + 2000);
+  expect(levelFor(xpFor([heavy], 0))).toBeLessThan(20);
+});
+
 test('computeProjects groups by projectDir and derives status', () => {
   const recent = new Date().toISOString();
   const sessions = [
