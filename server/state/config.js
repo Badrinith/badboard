@@ -13,6 +13,8 @@ const DEFAULT_CONFIG = {
     vectorMap: true,
   },
   motion: 'full', // 'full' | 'reduced' | 'off'
+  // theme is NOT the source of truth — the frontend keeps theme in
+  // localStorage (useTheme) to avoid two authorities; this key is unused.
   theme: 'dark',
   accent: '#F5B33F',
   tokenTarget: 20000000,
