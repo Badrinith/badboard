@@ -11,6 +11,9 @@ beforeEach(() => {
           enabled: true,
           counts: { backlog: 0, next: 0, inprogress: 0, done: 0 },
           columns: { backlog: [], next: [], inprogress: [], done: [] },
+          skills: [],
+          plugins: [],
+          links: [],
         }),
     })
   );
