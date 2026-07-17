@@ -5,6 +5,7 @@ const DEFAULT_CONFIG = {
     board: true,
     insights: true,
     projects: true,
+    skills: true,
     context: true,
     automations: true,
     cost: true,

@@ -13,6 +13,7 @@ test('loadConfig returns defaults with all features on', () => {
   const { loadConfig } = require('./config');
   const cfg = loadConfig();
   expect(cfg.features.board).toBe(true);
+  expect(cfg.features.skills).toBe(true);
   expect(cfg.motion).toBe('full');
 });
 
