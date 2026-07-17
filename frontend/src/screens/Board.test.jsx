@@ -20,8 +20,8 @@ test('renders the four columns and a card title', async () => {
 
   render(<MotionProvider initialLevel="off"><Board /></MotionProvider>);
   await waitFor(() => expect(screen.getByText('Fix signing config')).toBeInTheDocument());
-  expect(screen.getByText('Next Up')).toBeInTheDocument();
-  expect(screen.getByText('Backlog')).toBeInTheDocument();
+  expect(screen.getByText('Prep')).toBeInTheDocument();
+  expect(screen.getByText('Ideas')).toBeInTheDocument();
 });
 
 test('shows a message when the board is disabled in settings', async () => {
@@ -57,4 +57,19 @@ test('renders cards without hover animation when motion is off', async () => {
 
   render(<MotionProvider initialLevel="off"><Board /></MotionProvider>);
   await waitFor(() => expect(screen.getByText('Ship the release notes')).toBeInTheDocument());
+});
+
+test('renders the Atlas screen header', async () => {
+  global.fetch = vi.fn(() =>
+    Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve({
+        enabled: true,
+        counts: { backlog: 0, next: 0, inprogress: 0, done: 0 },
+        columns: { backlog: [], next: [], inprogress: [], done: [] },
+      }),
+    })
+  );
+  render(<MotionProvider initialLevel="off"><Board /></MotionProvider>);
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Board' })).toBeInTheDocument());
 });
