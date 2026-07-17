@@ -29,6 +29,7 @@ body{background:var(--ink);color:var(--text);font-family:var(--sans);font-size:1
 .mono{font-family:var(--mono)}
 .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mut{color:var(--dim)}
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
