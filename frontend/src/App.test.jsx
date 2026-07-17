@@ -26,9 +26,10 @@ test('renders the Atlas shell with all five nav entries and the agent switcher',
   expect(screen.getByRole('button', { name: /Claude/ })).toBeInTheDocument();
 });
 
-test('starts on Overview and navigates to Skills on click', async () => {
+// Lands on Board: it is the only screen with a real data source until Phase B.
+test('starts on Board and navigates to Skills on click', async () => {
   render(<App />);
-  expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Board' })).toBeInTheDocument();
   screen.getByRole('button', { name: /Skills/ }).click();
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument());
 });

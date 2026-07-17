@@ -95,13 +95,21 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 
 /* ============ BOARD ============ */
 .board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
-.col{background:color-mix(in srgb,var(--panel) 80%,var(--ink));border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:10px;min-height:340px}
+/* min-width:0 is load-bearing: grid items default to min-width:auto, so long
+   unbreakable card text (backticked tokens, file paths) blows the column out
+   and overflows the canvas. Do not remove. */
+.col{background:color-mix(in srgb,var(--panel) 80%,var(--ink));border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:10px;min-height:340px;min-width:0}
 .colh{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .colh .n{background:var(--elev2);border-radius:6px;padding:1px 7px;font-size:10px}
 .col::before{content:"";height:3px;border-radius:3px;margin:-3px -3px 4px}
 .col.k1::before{background:var(--crit)}.col.k2::before{background:var(--amber)}.col.k3::before{background:var(--teal)}.col.k4::before{background:var(--good)}
 .kc{background:linear-gradient(165deg,var(--elev),var(--panel));border:1px solid var(--line);border-radius:11px;padding:12px;transition:transform .35s var(--e),box-shadow .35s;cursor:grab}
 .kc:hover{transform:translateY(-3px) rotate(-.5deg);box-shadow:0 16px 30px -20px #000;border-color:var(--line2)}
-.kc .t{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kc .t{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .kc .m{display:flex;align-items:center;gap:8px;margin-top:9px;font-family:var(--mono);font-size:10px;color:var(--faint)}
 .kc .due{color:var(--crit)}
+
+/* ============ STUB (unbuilt screens) ============ */
+.stub{border:1px dashed var(--line2);border-radius:var(--r);background:color-mix(in srgb,var(--panel) 60%,transparent);padding:28px;max-width:620px;display:flex;flex-direction:column;gap:8px}
+.stub-badge{align-self:flex-start;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--amber);border-radius:6px;padding:3px 9px;font-weight:700;margin-bottom:4px}
+.stub p{font-size:13.5px;line-height:1.5}

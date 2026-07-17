@@ -13,7 +13,10 @@ import Settings from './screens/Settings';
 const VIEWS = { overview: Overview, projects: Projects, board: Board, skills: Skills, settings: Settings };
 
 export default function App() {
-  const [active, setActive] = useState('overview');
+  // TEMPORARY: land on Board — it is the only screen backed by real data today.
+  // Overview/Projects/Skills/Settings are stubs until Phases B-E ship; landing
+  // on one made the app look broken. Change back to 'overview' once Phase B lands.
+  const [active, setActive] = useState('board');
   const [agent, setAgent] = useState('claude');
   const { toggle } = useTheme('dark');
 
