@@ -16,6 +16,11 @@ test('radiusFor grows with usage but stays clamped between 3 and 9', () => {
   expect(radiusFor(100)).toBe(9);
 });
 
+test('radiusFor clamps negative usage to minimum radius of 3', () => {
+  expect(radiusFor(-10)).toBe(3);
+  expect(radiusFor(-100)).toBe(3);
+});
+
 test('computeLayout places a single skill at the map center', () => {
   const nodes = computeLayout([{ id: 'solo', family: 'personal', usageCount: 2 }]);
   expect(nodes).toEqual([

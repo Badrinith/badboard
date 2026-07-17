@@ -18,7 +18,7 @@ export function colorForFamily(family) {
 }
 
 export function radiusFor(usageCount) {
-  return Math.min(3 + usageCount * 1.3, 9);
+  return clamp(3 + usageCount * 1.3, 3, 9);
 }
 
 export function computeLayout(skills) {
