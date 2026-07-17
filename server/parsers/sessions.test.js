@@ -35,3 +35,13 @@ test('listSessionFiles returns full paths of .jsonl files under project folders'
 
   expect(listSessionFiles(root)).toEqual([expected]);
 });
+
+test('captures per-model token splits and tool counts, excluding <synthetic>', async () => {
+  const file = path.join(__dirname, '__fixtures__', 'model-tools-session.jsonl');
+  const session = await parseSessionFile(file);
+
+  expect(session.models['claude-sonnet-5']).toEqual({ input: 11, output: 22, cacheCreation: 5, cacheRead: 100 });
+  expect(session.models['claude-opus-4-8']).toEqual({ input: 7, output: 8, cacheCreation: 0, cacheRead: 0 });
+  expect(session.models['<synthetic>']).toBeUndefined();
+  expect(session.tools).toEqual({ Bash: 2, Read: 1 });
+});

@@ -12,6 +12,8 @@ async function parseSessionFile(filePath) {
   let endTime = null;
   let messageCount = 0;
   const tokens = { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 };
+  const models = {};
+  const tools = {};
 
   for await (const line of rl) {
     if (!line.trim()) continue;
@@ -41,6 +43,22 @@ async function parseSessionFile(filePath) {
       tokens.cacheCreation += usage.cache_creation_input_tokens || 0;
       tokens.cacheRead += usage.cache_read_input_tokens || 0;
     }
+
+    const msg = entry.message;
+    if (msg && usage && msg.model && msg.model !== '<synthetic>') {
+      const m = models[msg.model] || (models[msg.model] = { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 });
+      m.input += usage.input_tokens || 0;
+      m.output += usage.output_tokens || 0;
+      m.cacheCreation += usage.cache_creation_input_tokens || 0;
+      m.cacheRead += usage.cache_read_input_tokens || 0;
+    }
+    if (msg && Array.isArray(msg.content)) {
+      for (const block of msg.content) {
+        if (block && block.type === 'tool_use' && block.name) {
+          tools[block.name] = (tools[block.name] || 0) + 1;
+        }
+      }
+    }
   }
 
   if (!sessionId) sessionId = path.basename(filePath, '.jsonl');
@@ -55,6 +73,8 @@ async function parseSessionFile(filePath) {
     durationMs: startTime && endTime ? new Date(endTime) - new Date(startTime) : 0,
     messageCount,
     tokens,
+    models,
+    tools,
   };
 }
 
