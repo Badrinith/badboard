@@ -589,7 +589,7 @@ const os = require('os');
 const path = require('path');
 const express = require('express');
 const { parseAllSessionsCached } = require('../parsers/sessionsCached');
-const { discoverProjects, rootFor, isExcluded } = require('../projects/discover');
+const { discoverProjects, rootFor, isExcluded, clearRootCache } = require('../projects/discover');
 const { detectStack, previewKind } = require('../projects/stack');
 const { costForModels } = require('../data/pricing');
 const { readState, writeState } = require('../state/store');
@@ -623,6 +623,11 @@ function mergeModels(target, models) {
 
 async function build() {
   const home = os.homedir();
+  // Clear the directory memo once per request. The memo's value is WITHIN a
+  // single build (~1000 touched paths collapse to a handful of roots), so
+  // clearing per request keeps the speed-up while preventing a stale answer
+  // for a repo that was `git init`'d after the server started.
+  clearRootCache();
   const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
   const discovered = discoverProjects(sessions, home);
   const overrides = readState('project-status.json', {});
