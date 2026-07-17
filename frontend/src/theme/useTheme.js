@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const KEY = 'atlas.theme';
+const KEY = 'badboard.theme';
 
 export function applyTheme(mode) {
   const root = document.documentElement;

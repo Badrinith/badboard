@@ -37,7 +37,7 @@ beforeEach(() => {
 
 // NOTE: nav buttons read as "Overview1" etc (label + keyboard hint), and the
 // active screen also renders an <h1> with the same word — query nav by role.
-test('renders the Atlas shell with all five nav entries and the agent switcher', () => {
+test('renders the BadBoard shell with all five nav entries and the agent switcher', () => {
   render(<App />);
   ['Overview', 'Projects', 'Board', 'Skills', 'Settings'].forEach((l) =>
     expect(screen.getByRole('button', { name: new RegExp(l) })).toBeInTheDocument()

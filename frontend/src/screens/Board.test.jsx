@@ -59,7 +59,7 @@ test('renders cards without hover animation when motion is off', async () => {
   await waitFor(() => expect(screen.getByText('Ship the release notes')).toBeInTheDocument());
 });
 
-test('renders the Atlas screen header', async () => {
+test('renders the BadBoard screen header', async () => {
   global.fetch = vi.fn(() =>
     Promise.resolve({
       ok: true,

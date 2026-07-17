@@ -26,7 +26,7 @@ test('applies dark on mount, toggles to light, and auto clears the attribute', (
 
   act(() => screen.getByText('toggle').click());
   expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-  expect(localStorage.getItem('atlas.theme')).toBe('light');
+  expect(localStorage.getItem('badboard.theme')).toBe('light');
 
   act(() => screen.getByText('auto').click());
   expect(document.documentElement.getAttribute('data-theme')).toBeNull();

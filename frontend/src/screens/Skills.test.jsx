@@ -5,7 +5,7 @@ import Skills from './Skills';
 const DATA = {
   enabled: true,
   skills: [
-    { id: 'superpowers:brainstorming', type: 'skill', caught: true, usageCount: 4, lastUsedAt: 1, rarity: 'rare', family: 'superpowers', usedIn: ['Atlas'] },
+    { id: 'superpowers:brainstorming', type: 'skill', caught: true, usageCount: 4, lastUsedAt: 1, rarity: 'rare', family: 'superpowers', usedIn: ['BadBoard'] },
     { id: 'init', type: 'skill', caught: true, usageCount: 1, lastUsedAt: 1, rarity: 'common', family: 'personal', usedIn: [] },
     { id: 'superpowers:systematic-debugging', type: 'skill', caught: false, usageCount: 0, lastUsedAt: null, rarity: 'uncaught', family: 'superpowers', usedIn: [] },
   ],

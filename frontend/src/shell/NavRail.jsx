@@ -28,10 +28,16 @@ export default function NavRail({ active, onNavigate, enabled }) {
   return (
     <aside className="rail">
       <div className="brand">
-        <div className="logo" />
+        <div className="logo">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <rect className="bb-bar bb-b1" x="1.5" y="4" width="4.5" height="14" rx="1.5" fill="var(--amber)" />
+            <rect className="bb-bar bb-b2" x="7.75" y="1.5" width="4.5" height="16.5" rx="1.5" fill="var(--teal)" />
+            <rect className="bb-bar bb-b3" x="14" y="6" width="4.5" height="12" rx="1.5" fill="var(--violet)" />
+          </svg>
+        </div>
         <div>
-          <b>Atlas</b>
-          <div className="tag">your build, mapped</div>
+          <b>BadBoard</b>
+          <div className="tag">Your AI dashboard</div>
         </div>
       </div>
       <nav className="nav">

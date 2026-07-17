@@ -41,8 +41,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 /* nav rail */
 .rail{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 85%,var(--ink)));border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 14px;gap:6px}
 .brand{display:flex;align-items:center;gap:11px;padding:6px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.logo{width:34px;height:34px;border-radius:10px;position:relative;background:radial-gradient(circle at 32% 30%,#fff2,transparent 60%),conic-gradient(from 210deg,var(--amber),var(--teal),var(--amber));display:grid;place-items:center;box-shadow:0 4px 16px -6px var(--amber)}
-.logo::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px solid #0a0e12aa}
+.logo{width:34px;height:34px;border-radius:10px;background:radial-gradient(circle at 32% 30%,#fff2,transparent 60%),conic-gradient(from 210deg,var(--amber),var(--teal),var(--violet));display:grid;place-items:center;box-shadow:0 4px 16px -6px var(--amber)}
+@keyframes bb-pulse{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(.6);opacity:.75}}
+.bb-bar{transform-box:fill-box;transform-origin:50% 100%}
+.bb-b1{animation:bb-pulse 2.8s ease-in-out 0s infinite}
+.bb-b2{animation:bb-pulse 2.8s ease-in-out .35s infinite}
+.bb-b3{animation:bb-pulse 2.8s ease-in-out .7s infinite}
 .brand b{font-size:16px;font-weight:800;letter-spacing:-.02em}
 .brand .tag{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.08em}
 .nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}

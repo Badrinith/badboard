@@ -20,7 +20,7 @@ export default function Settings({ config, onSaveConfig, themeMode, onThemeMode 
       <div>
         <div className="eyebrow">Customize</div>
         <h1>Settings</h1>
-        <p>Connect your agents, shape every screen, and make Atlas yours. Read-only over agent data — always.</p>
+        <p>Connect your agents, shape every screen, and make BadBoard yours. Read-only over agent data — always.</p>
       </div>
     </div>
   );
@@ -104,7 +104,7 @@ export default function Settings({ config, onSaveConfig, themeMode, onThemeMode 
           </div>
         </div>
       </div>
-      <div className="hint">◇ Atlas only ever reads your agent logs — it never writes to them. Your overrides live in ~/.claude-dashboard/</div>
+      <div className="hint">◇ BadBoard only ever reads your agent logs — it never writes to them. Your overrides live in ~/.claude-dashboard/</div>
     </>
   );
 }
