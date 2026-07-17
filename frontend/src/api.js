@@ -30,6 +30,10 @@ export function fetchConfig() {
   return getJson(`${BASE}/config`);
 }
 
+export function fetchOverview() {
+  return getJson(`${BASE}/overview`);
+}
+
 export async function saveBoardOverride(body) {
   const res = await fetch(`${BASE}/board/override`, {
     method: 'POST',
