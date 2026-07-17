@@ -1,14 +1,14 @@
 # Claude Dashboard / Atlas — Handover
 
 **Last updated:** 2026-07-17
-**State:** healthy. Backend 96 tests / 26 suites, frontend 36 tests / 12 files, build all green. Nothing known broken.
+**State:** healthy. Backend 98 tests / 26 suites, frontend 46 tests / 13 files, build all green. Nothing known broken.
 
 ## TL;DR — where things stand
 
 - **`main`** = Foundation + Board + the full **Atlas shell** + **Phase B (Overview)** +
-  **Phase C (Projects)** + **Phase D (Skills)** — all merged and verified live against real
-  `~/.claude` data.
-- **No feature branch in progress.** Working tree clean. Next up: **Phase E (Settings)**.
+  **Phase C (Projects)** + **Phase D (Skills)** + **Phase E (Settings)** — all merged and
+  verified live against real `~/.claude` data.
+- **No feature branch in progress.** Working tree clean. Next up: **Phase F (agent adapters)**.
 - There are **no known failing tests and no known broken behaviour.** The open items below are
   logged minors and unfinished work, not bugs.
 
@@ -64,21 +64,44 @@ Press `1`–`5` in the app to move between screens. Moon icon (top-right) toggle
 2. `docs/superpowers/plans/2026-07-17-atlas-phase-b-overview.md` — Phase B, done.
 3. `docs/superpowers/plans/2026-07-17-atlas-phase-c-projects.md` — Phase C, done.
 4. `docs/superpowers/plans/2026-07-17-atlas-phase-d-skills.md` — Phase D, done.
-5. `.superpowers/sdd/progress.md` — the durable-within-session progress ledger (**gitignored** —
+5. `docs/superpowers/plans/2026-07-17-atlas-phase-e-settings.md` — Phase E, done.
+6. `.superpowers/sdd/progress.md` — the durable-within-session progress ledger (**gitignored** —
    do not rely on it surviving a session; this file is the actual cross-session record).
 
-## RESUME HERE — Phase E (Settings screen)
+## RESUME HERE — Phase F (agent adapter layer + `/api/agents`)
 
-Not started. Per the spec: wires the *already-built* `/api/config` (feature toggles, motion,
-theme, tokenTarget) into a real UI — agent connection rows (Claude connected; Codex/Gemini show
-"not connected" until Phase F builds real adapters), per-screen show/hide toggles, appearance
-(theme/accent/motion). `frontend/src/screens/Settings.jsx` is currently a stub.
+Not started. Per the spec (`docs/superpowers/specs/2026-07-16-atlas-redesign-design.md`,
+"Agent adapter model"): each agent is a read-only adapter over its local logs behind one
+interface — `id`, `label`, `tint`, `detect()` (paths present?), `roots()`, `parseSessions()`,
+capability flags. The Claude adapter wraps today's `~/.claude` readers; Codex
+(`~/.codex/sessions`) and Gemini (`~/.gemini/history`) ship as declared adapters reporting
+"not connected" until their paths exist. `GET /api/agents` lists adapters + connection state;
+the TopBar switcher (decorative today, state lives in `App.jsx`'s `agent` useState) selects the
+active one; absent agents degrade to empty states, never a crash.
 
-Recommended approach, matching the pattern used for B/C/D: before writing the plan, check what
-`GET /api/config` / `POST /api/config` actually return today (`server/routes/config.js`,
-`server/state/config.js`) against this file's `DEFAULT_CONFIG.features` list above — it's already
-real data, no "verify against real data" surprises expected here since Settings reads Atlas's own
-state rather than parsing `~/.claude`, but confirm anyway before locking task briefs.
+Before writing the plan, verify real data: does `~/.codex` or `~/.gemini` exist on this machine
+(probably not — design the "not connected" path as the DEFAULT experience, not the edge case)?
+And decide how the active agent propagates: query param on every route vs. a server-side
+"active adapter" setting. Settings' Agents section (Phase E) shows "Ships in Phase F" tags on
+Codex/Gemini rows — Phase F replaces those with real detect() state.
+
+## What Phase E wired (2026-07-17)
+
+- Screen show/hide toggles are LIVE: `features.{insights,projects,board,skills}` drive
+  NavRail visibility; hint numbers are stable per-screen (position in unfiltered `SCREENS`);
+  `1`–`5` skips disabled screens; active-screen fallback to first enabled. The Phase A
+  hint-desync known issue is FIXED.
+- `features.cost` is LIVE end-to-end: off → `/api/overview` returns `cost: null`,
+  `/api/projects` per-project `cost: null`, both screens hide the figures.
+- `accent` config key: applied as inline `--amber` on the root; REMOVED (not set) at the
+  default `#F5B33F` so the light theme's own amber keeps working. 5 swatches, verbatim
+  prototype hexes.
+- `motion` config: persisted server-side, applied via `useMotionLevel().setLevel` on load and
+  after every save.
+- `theme` stays localStorage-only (`useTheme`, single instance in App) — the server-side
+  `theme` config key is deliberately unused (commented in `server/state/config.js`).
+- Screens all receive `config`/`onSaveConfig`/`themeMode`/`onThemeMode` props; only Settings
+  uses them.
 
 ## Open items (logged, none blocking)
 
@@ -92,13 +115,15 @@ state rather than parsing `~/.claude`, but confirm anyway before locking task br
 - **Achievements have no `unlockedAt`**, so nothing can know which is "newest". The design's NEW
   highlight is deliberately omitted rather than labelling an arbitrary badge NEW (fabricated
   state). Restore `.badge.new` only once real unlock timestamps exist.
-- **NavRail keyboard-hint desync (bites once Phase E ships screen toggles).** `NavRail` numbers
-  hints from the *filtered* screen list; `App` binds `1`–`5` to the *unfiltered* `SCREENS`. Dormant
-  today (`enabled` isn't passed anywhere yet). The moment Settings' show/hide toggles actually hide
-  a middle screen, the shown hint and the shortcut will disagree. Decide: stable per-screen hints,
-  or index the filtered list in both places, **before** wiring the Screens section of Settings.
+- **Settings save failures are silent** — `handleSaveConfig` swallows errors; a failed POST just
+  snaps the control back. Fine for a co-located local server; add a toast if it ever bites.
+- **Seg buttons / accent swatches lack ARIA selected-state** (`aria-pressed`) — the `.tog`
+  switches are proper `role="switch"`, but Theme/Motion/Accent selection is visual-only for
+  screen readers.
+- **The `1`–`5` keyboard guard (skips disabled screens) has no unit test** — verified live only.
 - **`key={active}` remounts screens** on every nav → each screen refetches on every visit. Spec-
-  mandated; revisit if it bites at scale.
+  mandated; revisit if it bites at scale. (Also why cost-toggle changes show up on next visit
+  without extra wiring.)
 - **Board assembly has no caching** — re-walks and re-parses every `.md` on each `GET /api/board`.
   The mtime cache pattern already exists in `server/cache.js`; reuse it if this gets slow.
 - **Skill constellation map palette caps at 6 distinct colors** (`frontend/src/screens/skills/
@@ -119,12 +144,12 @@ state rather than parsing `~/.claude`, but confirm anyway before locking task br
 - Skill map node labels vertically near the bottom edge of the viewBox (`y` close to 90) can be
   marginally clipped by `.skmap{overflow:hidden}` — cosmetic, not hit visibly on real data.
 
-## Roadmap after Phase D
+## Roadmap after Phase E
 
-E: Settings (wires the existing `/api/config` toggles, motion, theme, accent into real UI) ·
 F: agent-adapter layer + `/api/agents` (makes the Claude/Codex/Gemini switcher functional — it's
-decorative UI only today) · G: open-source prep (README, LICENSE, screenshots, empty-state audit)
-+ native menu-bar wrapper + DMG build script. Details in the Atlas redesign spec.
+decorative UI only today) · G: open-source prep (README, LICENSE, screenshots, empty-state audit,
+Settings-driven scan-root opt-outs) + native menu-bar wrapper + DMG build script. Details in the
+Atlas redesign spec.
 
 ## Ground rules that must not regress
 
