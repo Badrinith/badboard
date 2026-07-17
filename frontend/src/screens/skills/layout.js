@@ -1,3 +1,4 @@
+// 6 colors: families beyond the 6th reuse a color when given the full list.
 const PALETTE = ['--amber', '--teal', '--violet', '--good', '--warn', '--crit'];
 
 function hashString(str) {
@@ -17,8 +18,8 @@ export function shortName(id) {
   return idx === -1 ? id : id.slice(idx + 1);
 }
 
-export function colorForFamily(family, allFamilies = [family]) {
-  const pos = allFamilies.indexOf(family);
+export function colorForFamily(family, allFamilies = null) {
+  const pos = allFamilies ? allFamilies.indexOf(family) : -1;
   const idx = pos === -1 ? hashString(family) % PALETTE.length : pos % PALETTE.length;
   return `var(${PALETTE[idx]})`;
 }

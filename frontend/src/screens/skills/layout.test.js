@@ -25,6 +25,12 @@ test('colorForFamily assigns every family in a short list its own color', () => 
   expect(colors.size).toBe(families.length);
 });
 
+test('colorForFamily falls back to a hashed color when no family list is given', () => {
+  expect(colorForFamily('superpowers')).toBe(colorForFamily('superpowers'));
+  const colors = new Set(['superpowers', 'anthropic-skills', 'product-management', 'personal'].map((f) => colorForFamily(f)));
+  expect(colors.size).toBeGreaterThan(1);
+});
+
 test('radiusFor grows with usage but stays clamped between 3 and 9', () => {
   expect(radiusFor(0)).toBeCloseTo(3);
   expect(radiusFor(1)).toBeCloseTo(4.3);
@@ -39,7 +45,7 @@ test('radiusFor clamps negative usage to minimum radius of 3', () => {
 test('computeLayout places a single skill at the map center', () => {
   const nodes = computeLayout([{ id: 'solo', family: 'personal', usageCount: 2 }]);
   expect(nodes).toEqual([
-    { id: 'solo', family: 'personal', x: 50, y: 50, r: radiusFor(2), color: colorForFamily('personal') },
+    { id: 'solo', family: 'personal', x: 50, y: 50, r: radiusFor(2), color: colorForFamily('personal', ['personal']) },
   ]);
 });
 
