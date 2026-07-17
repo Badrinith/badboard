@@ -39,3 +39,10 @@ test('shows the disabled state when the feature is off', async () => {
   render(<MotionProvider initialLevel="off"><Overview /></MotionProvider>);
   await waitFor(() => expect(screen.getByText(/turned off in Settings/i)).toBeInTheDocument());
 });
+
+test('omits the cost stat when cost estimates are turned off', async () => {
+  mock({ ...DATA, cost: null });
+  render(<MotionProvider initialLevel="off"><Overview /></MotionProvider>);
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument());
+  expect(screen.queryByText('Est. cost')).not.toBeInTheDocument();
+});

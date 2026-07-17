@@ -44,3 +44,11 @@ test('shows the disabled state when the feature is off', async () => {
   render(<MotionProvider initialLevel="off"><Projects /></MotionProvider>);
   await waitFor(() => expect(screen.getByText(/turned off in Settings/i)).toBeInTheDocument());
 });
+
+test('omits the cost suffix when cost estimates are turned off', async () => {
+  const noCost = { ...DATA, projects: DATA.projects.map((p) => ({ ...p, cost: null })) };
+  mock(noCost);
+  render(<MotionProvider initialLevel="off"><Projects /></MotionProvider>);
+  await waitFor(() => expect(screen.getByText('KidDrop')).toBeInTheDocument());
+  expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
+});

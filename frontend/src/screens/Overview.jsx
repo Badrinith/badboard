@@ -75,7 +75,7 @@ export default function Overview() {
           <div className="row">
             <div><div className="k">Sessions</div><b className="num"><CountUp value={d.sessions} /></b></div>
             <div><div className="k">Active days</div><b className="num"><CountUp value={d.activeDays} /></b></div>
-            <div><div className="k">Est. cost</div><b className="num" title="Estimated from token counts — not a billed amount">${d.cost.usd.toFixed(0)}</b></div>
+            {d.cost && <div><div className="k">Est. cost</div><b className="num" title="Estimated from token counts — not a billed amount">${d.cost.usd.toFixed(0)}</b></div>}
           </div>
         </div>
 

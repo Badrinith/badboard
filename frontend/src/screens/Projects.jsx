@@ -100,7 +100,7 @@ export default function Projects() {
                 <div className="pbar"><i style={{ width: `${Math.round((p.edits / max) * 100)}%`, background: 'linear-gradient(90deg,var(--teal),var(--amber))' }} /></div>
                 <div className="pmeta">
                   <span className="agtag"><span className="d" style={{ background: 'var(--claude)' }} />Claude</span>
-                  <span>{p.edits} edits · {fmt(p.tokens)} · ${p.cost.toFixed(2)}</span>
+                  <span>{p.edits} edits · {fmt(p.tokens)}{p.cost != null ? ` · $${p.cost.toFixed(2)}` : ''}</span>
                 </div>
               </div>
             </>
