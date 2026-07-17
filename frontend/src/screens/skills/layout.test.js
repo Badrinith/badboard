@@ -1,0 +1,39 @@
+import { test, expect } from 'vitest';
+import { colorForFamily, radiusFor, computeLayout } from './layout';
+
+test('colorForFamily is deterministic for the same family name', () => {
+  expect(colorForFamily('superpowers')).toBe(colorForFamily('superpowers'));
+});
+
+test('colorForFamily can differ across distinct family names', () => {
+  const colors = new Set(['superpowers', 'anthropic-skills', 'product-management', 'personal'].map(colorForFamily));
+  expect(colors.size).toBeGreaterThan(1);
+});
+
+test('radiusFor grows with usage but stays clamped between 3 and 9', () => {
+  expect(radiusFor(0)).toBeCloseTo(3);
+  expect(radiusFor(1)).toBeCloseTo(4.3);
+  expect(radiusFor(100)).toBe(9);
+});
+
+test('computeLayout places a single skill at the map center', () => {
+  const nodes = computeLayout([{ id: 'solo', family: 'personal', usageCount: 2 }]);
+  expect(nodes).toEqual([
+    { id: 'solo', family: 'personal', x: 50, y: 50, r: radiusFor(2), color: colorForFamily('personal') },
+  ]);
+});
+
+test('computeLayout keeps every node inside the 10..90 viewBox margin', () => {
+  const skills = [
+    { id: 'a', family: 'fam1', usageCount: 3 },
+    { id: 'b', family: 'fam1', usageCount: 1 },
+    { id: 'c', family: 'fam2', usageCount: 5 },
+    { id: 'd', family: 'fam3', usageCount: 2 },
+  ];
+  for (const n of computeLayout(skills)) {
+    expect(n.x).toBeGreaterThanOrEqual(10);
+    expect(n.x).toBeLessThanOrEqual(90);
+    expect(n.y).toBeGreaterThanOrEqual(10);
+    expect(n.y).toBeLessThanOrEqual(90);
+  }
+});
