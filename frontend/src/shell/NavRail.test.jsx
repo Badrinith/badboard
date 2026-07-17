@@ -25,3 +25,11 @@ test('calls onNavigate with the screen id', () => {
   screen.getByRole('button', { name: /Skills/ }).click();
   expect(onNavigate).toHaveBeenCalledWith('skills');
 });
+
+test('hides disabled screens but keeps stable keyboard hints', () => {
+  render(<NavRail active="overview" onNavigate={() => {}} enabled={{ board: false }} />);
+  expect(screen.queryByRole('button', { name: /Board/ })).not.toBeInTheDocument();
+  // Skills is 4th in SCREENS; its hint must stay "4" even with Board hidden.
+  expect(screen.getByRole('button', { name: /Skills/ }).textContent).toContain('4');
+  expect(screen.getByRole('button', { name: /Settings/ }).textContent).toContain('5');
+});

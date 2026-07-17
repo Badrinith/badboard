@@ -2,21 +2,37 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 import App from './App';
 
-beforeEach(() => {
-  global.fetch = vi.fn(() =>
+function mockFetch(configBody) {
+  global.fetch = vi.fn((url) =>
     Promise.resolve({
       ok: true,
       json: () =>
-        Promise.resolve({
-          enabled: true,
-          counts: { backlog: 0, next: 0, inprogress: 0, done: 0 },
-          columns: { backlog: [], next: [], inprogress: [], done: [] },
-          skills: [],
-          plugins: [],
-          links: [],
-        }),
+        Promise.resolve(
+          String(url).includes('/api/config')
+            ? configBody
+            : {
+                // enabled: false here (not true, per the brief snippet) — Overview
+                // now genuinely mounts in the fallback test below, and its real data
+                // shape needs achievements/tools/daily/xp/etc. that this generic body
+                // doesn't provide. Every screen (Board/Skills/Overview) renders its
+                // <h1> heading unconditionally before checking `enabled`, so flipping
+                // this to false keeps every existing assertion (which only checks
+                // headings/nav) passing while avoiding an uncaught TypeError from
+                // Overview.jsx reading `d.achievements` off this stub payload.
+                enabled: false,
+                counts: { backlog: 0, next: 0, inprogress: 0, done: 0 },
+                columns: { backlog: [], next: [], inprogress: [], done: [] },
+                skills: [],
+                plugins: [],
+                links: [],
+              }
+        ),
     })
   );
+}
+
+beforeEach(() => {
+  mockFetch({ features: {}, motion: 'full', accent: '#F5B33F' });
 });
 
 // NOTE: nav buttons read as "Overview1" etc (label + keyboard hint), and the
@@ -35,4 +51,12 @@ test('starts on Board and navigates to Skills on click', async () => {
   expect(screen.getByRole('heading', { name: 'Board' })).toBeInTheDocument();
   screen.getByRole('button', { name: /Skills/ }).click();
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument());
+});
+
+test('falls back to the first enabled screen when the active one is hidden', async () => {
+  mockFetch({ features: { board: false }, motion: 'full', accent: '#F5B33F' });
+  render(<App />);
+  // starts on board, but config disables it -> lands on Overview
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument());
+  expect(screen.queryByRole('button', { name: /Board/ })).not.toBeInTheDocument();
 });

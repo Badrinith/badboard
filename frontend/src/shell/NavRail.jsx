@@ -35,7 +35,7 @@ export default function NavRail({ active, onNavigate, enabled }) {
         </div>
       </div>
       <nav className="nav">
-        {visible.map((s, i) => (
+        {visible.map((s) => (
           <button
             key={s.id}
             className={active === s.id ? 'on' : ''}
@@ -43,7 +43,7 @@ export default function NavRail({ active, onNavigate, enabled }) {
           >
             {ICONS[s.id]}
             {s.label}
-            <span className="kb">{i + 1}</span>
+            <span className="kb">{SCREENS.findIndex((x) => x.id === s.id) + 1}</span>
           </button>
         ))}
       </nav>

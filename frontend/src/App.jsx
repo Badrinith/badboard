@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import './index.css';
 import NavRail, { SCREENS } from './shell/NavRail';
 import TopBar from './shell/TopBar';
-import { MotionProvider } from './motion/MotionProvider';
+import { MotionProvider, useMotionLevel } from './motion/MotionProvider';
 import { useTheme } from './theme/useTheme';
+import { fetchConfig, saveConfig } from './api';
 import Overview from './screens/Overview';
 import Projects from './screens/Projects';
 import Board from './screens/Board';
@@ -11,41 +12,94 @@ import Skills from './screens/Skills';
 import Settings from './screens/Settings';
 
 const VIEWS = { overview: Overview, projects: Projects, board: Board, skills: Skills, settings: Settings };
+// Screen visibility maps onto feature keys. Overview is gated by the
+// pre-existing `insights` key; Settings has no key — it can never be hidden.
+const FEATURE_FOR_SCREEN = { overview: 'insights', projects: 'projects', board: 'board', skills: 'skills' };
+const DEFAULT_ACCENT = '#F5B33F';
 
-export default function App() {
-  // TEMPORARY: land on Board — it is the only screen backed by real data today.
-  // Overview/Projects/Skills/Settings are stubs until Phases B-E ship; landing
-  // on one made the app look broken. Change back to 'overview' once Phase B lands.
+function applyAccent(accent) {
+  const root = document.documentElement;
+  // Only pin --amber when the user picked a non-default accent; otherwise the
+  // light theme's own --amber override must keep working.
+  if (!accent || accent === DEFAULT_ACCENT) root.style.removeProperty('--amber');
+  else root.style.setProperty('--amber', accent);
+}
+
+function AppShell() {
+  // Land on Board — it renders instantly with real data and needs no config.
   const [active, setActive] = useState('board');
   const [agent, setAgent] = useState('claude');
-  const { toggle } = useTheme('dark');
+  const [config, setConfig] = useState(null);
+  const { mode, setMode, toggle } = useTheme('dark');
+  const { setLevel } = useMotionLevel();
+
+  function applyConfig(cfg) {
+    setConfig(cfg);
+    if (cfg.motion) setLevel(cfg.motion);
+    applyAccent(cfg.accent);
+  }
+
+  useEffect(() => { fetchConfig().then(applyConfig).catch(() => setConfig(null)); }, []);
+
+  const features = (config && config.features) || {};
+  const isEnabled = (id) => {
+    const key = FEATURE_FOR_SCREEN[id];
+    return !key || features[key] !== false;
+  };
+  const enabled = Object.fromEntries(SCREENS.map((s) => [s.id, isEnabled(s.id)]));
+
+  // If the active screen gets hidden (via a Settings toggle or saved config),
+  // fall back to the first screen that is still visible.
+  useEffect(() => {
+    if (!isEnabled(active)) {
+      const first = SCREENS.find((s) => isEnabled(s.id));
+      if (first) setActive(first.id);
+    }
+  }, [config, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     function onKey(e) {
       if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
       const idx = Number(e.key);
-      if (idx >= 1 && idx <= SCREENS.length) setActive(SCREENS[idx - 1].id);
+      const target = SCREENS[idx - 1];
+      if (target && isEnabled(target.id)) setActive(target.id);
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [config]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function handleSaveConfig(patch) {
+    try {
+      applyConfig(await saveConfig(patch));
+    } catch (e) {
+      /* keep current config on failure */
+    }
+  }
 
   const View = VIEWS[active];
 
   return (
-    <MotionProvider>
+    <>
       <div className="amb" />
       <div className="app">
-        <NavRail active={active} onNavigate={setActive} />
+        <NavRail active={active} onNavigate={setActive} enabled={enabled} />
         <div className="main">
           <TopBar agent={agent} onAgent={setAgent} windowPct={62} onToggleTheme={toggle} />
           <div className="canvas">
             <section className="screen active" key={active}>
-              <View />
+              <View config={config} onSaveConfig={handleSaveConfig} themeMode={mode} onThemeMode={setMode} />
             </section>
           </div>
         </div>
       </div>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionProvider>
+      <AppShell />
     </MotionProvider>
   );
 }
