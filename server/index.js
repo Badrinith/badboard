@@ -3,6 +3,7 @@ const express = require('express');
 const apiRouter = require('./routes/api');
 const boardRouter = require('./routes/board');
 const configRouter = require('./routes/config');
+const overviewRouter = require('./routes/overview');
 
 const app = express();
 const PORT = process.env.PORT || 4173;
@@ -13,6 +14,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use(express.json());
 app.use('/api/board', boardRouter);
 app.use('/api/config', configRouter);
+app.use('/api/overview', overviewRouter);
 
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
 app.get(/^(?!\/api)/, (req, res, next) => {
