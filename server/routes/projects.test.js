@@ -78,3 +78,14 @@ test('POST /api/projects/override rejects an unknown status', async () => {
   const res = await request(app).post('/api/projects/override').send({ id: repo, status: 'bogus' });
   expect(res.status).toBe(400);
 });
+
+test('GET /api/projects nulls per-project cost when the cost feature is off', async () => {
+  await request(app).post('/api/config').send({ features: { cost: false } });
+  try {
+    const res = await request(app).get('/api/projects');
+    const p = res.body.projects.find((x) => x.root === repo);
+    expect(p.cost).toBeNull();
+  } finally {
+    await request(app).post('/api/config').send({ features: { cost: true } });
+  }
+});

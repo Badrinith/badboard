@@ -36,7 +36,7 @@ router.get('/', async (req, res) => {
     tokens: summary.tokens,
     activeDays: activeDays(sessions),
     streak: computeStreak(sessions),
-    cost: { usd: costForModels(models), estimate: true },
+    cost: isFeatureEnabled('cost') ? { usd: costForModels(models), estimate: true } : null,
     topModel: topModel(models),
     daily: dailyTokens(sessions, 14, Date.now()),
     tools,

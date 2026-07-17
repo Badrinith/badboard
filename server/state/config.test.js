@@ -14,6 +14,7 @@ test('loadConfig returns defaults with all features on', () => {
   const cfg = loadConfig();
   expect(cfg.features.board).toBe(true);
   expect(cfg.features.skills).toBe(true);
+  expect(cfg.accent).toBe('#F5B33F');
   expect(cfg.motion).toBe('full');
 });
 

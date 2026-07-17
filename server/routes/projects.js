@@ -45,6 +45,7 @@ async function build() {
   const discovered = discoverProjects(sessions, home);
   const overrides = readState('project-status.json', {});
   const now = Date.now();
+  const costEnabled = isFeatureEnabled('cost');
 
   const projects = discovered.map(({ root, edits }) => {
     // roll up only the sessions that touched this root
@@ -74,7 +75,7 @@ async function build() {
       preview: previewKind(stack),
       sessions: sessionCount,
       tokens,
-      cost: costForModels(models),
+      cost: costEnabled ? costForModels(models) : null,
       lastActiveAt,
       status: override || autoStatus(lastActiveAt, now),
       statusSource: override ? 'manual' : 'auto',

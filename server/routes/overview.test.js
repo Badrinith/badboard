@@ -58,3 +58,14 @@ test('GET /api/overview short-circuits when the insights feature is off', async 
     await request(app).post('/api/config').send({ features: { insights: true } });
   }
 });
+
+test('GET /api/overview nulls cost when the cost feature is off', async () => {
+  await request(app).post('/api/config').send({ features: { cost: false } });
+  try {
+    const res = await request(app).get('/api/overview');
+    expect(res.body.enabled).toBe(true);
+    expect(res.body.cost).toBeNull();
+  } finally {
+    await request(app).post('/api/config').send({ features: { cost: true } });
+  }
+});

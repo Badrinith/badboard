@@ -14,6 +14,7 @@ const DEFAULT_CONFIG = {
   },
   motion: 'full', // 'full' | 'reduced' | 'off'
   theme: 'dark',
+  accent: '#F5B33F',
   tokenTarget: 20000000,
   scanOptOut: [],
 };
