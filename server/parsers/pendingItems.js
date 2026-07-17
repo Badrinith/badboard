@@ -18,16 +18,26 @@ function severityFor(line) {
 }
 
 function parseDueDate(text, nowYear) {
-  const iso = text.match(/(\d{4})-(\d{2})-(\d{2})/);
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const m = text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?/i);
-  if (m) {
+  const dates = [];
+
+  // Find all ISO dates (YYYY-MM-DD)
+  const isoMatches = text.matchAll(/(\d{4})-(\d{2})-(\d{2})/g);
+  for (const iso of isoMatches) {
+    dates.push(`${iso[1]}-${iso[2]}-${iso[3]}`);
+  }
+
+  // Find all month-name dates
+  const monthMatches = text.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?/gi);
+  for (const m of monthMatches) {
     const mm = MONTHS[m[1].toLowerCase().slice(0, 3)];
     const dd = String(m[2]).padStart(2, '0');
     const yyyy = m[3] || String(nowYear);
-    return `${yyyy}-${mm}-${dd}`;
+    dates.push(`${yyyy}-${mm}-${dd}`);
   }
-  return null;
+
+  // Return the latest date by string comparison (ISO dates sort correctly as strings)
+  if (dates.length === 0) return null;
+  return dates.sort().pop();
 }
 
 function hashId(sourceFile, text) {

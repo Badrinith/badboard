@@ -16,6 +16,10 @@ test('parseDueDate handles ISO and month-name forms', () => {
   expect(parseDueDate('no date here', 2026)).toBeNull();
 });
 
+test('parseDueDate returns the latest date when a line mentions several', () => {
+  expect(parseDueDate('target API 35 as of Aug 31 2025, moving to API 36 on Aug 31 2026', 2026)).toBe('2026-08-31');
+});
+
 test('extractPendingItems pulls severity items and checkbox items', () => {
   const file = path.join(__dirname, '__fixtures__', 'memory-sample.md');
   const items = extractPendingItems(fs.readFileSync(file, 'utf8'), file, 'KidDrop');

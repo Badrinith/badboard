@@ -20,8 +20,8 @@ test('renders the four columns and a card title', async () => {
 
   render(<MotionProvider initialLevel="off"><Board /></MotionProvider>);
   await waitFor(() => expect(screen.getByText('Fix signing config')).toBeInTheDocument());
-  expect(screen.getByText('Prep')).toBeInTheDocument();
-  expect(screen.getByText('Ideas')).toBeInTheDocument();
+  expect(screen.getByText('Next Up')).toBeInTheDocument();
+  expect(screen.getByText('Backlog')).toBeInTheDocument();
 });
 
 test('shows a message when the board is disabled in settings', async () => {

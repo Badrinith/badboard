@@ -102,6 +102,6 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .col.k1::before{background:var(--crit)}.col.k2::before{background:var(--amber)}.col.k3::before{background:var(--teal)}.col.k4::before{background:var(--good)}
 .kc{background:linear-gradient(165deg,var(--elev),var(--panel));border:1px solid var(--line);border-radius:11px;padding:12px;transition:transform .35s var(--e),box-shadow .35s;cursor:grab}
 .kc:hover{transform:translateY(-3px) rotate(-.5deg);box-shadow:0 16px 30px -20px #000;border-color:var(--line2)}
-.kc .t{font-size:12.5px;line-height:1.35}
+.kc .t{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .kc .m{display:flex;align-items:center;gap:8px;margin-top:9px;font-family:var(--mono);font-size:10px;color:var(--faint)}
 .kc .due{color:var(--crit)}

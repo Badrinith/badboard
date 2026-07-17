@@ -4,9 +4,9 @@ import { fetchBoard, saveBoardOverride } from '../api';
 import { useMotionLevel } from '../motion/MotionProvider';
 
 const COLUMNS = [
-  { key: 'backlog', label: 'Ideas', k: 'k1' },
-  { key: 'next', label: 'Prep', k: 'k2' },
-  { key: 'inprogress', label: 'Building', k: 'k3' },
+  { key: 'backlog', label: 'Backlog', k: 'k1' },
+  { key: 'next', label: 'Next Up', k: 'k2' },
+  { key: 'inprogress', label: 'In Progress', k: 'k3' },
   { key: 'done', label: 'Shipped', k: 'k4' },
 ];
 
@@ -76,7 +76,7 @@ export default function Board() {
                   whileHover={{ scale: level === 'reduced' ? 1.005 : 1.01 }}
                   className="kc"
                 >
-                  <div className="t">{card.title}</div>
+                  <div className="t" title={card.title}>{card.title}</div>
                   <div className="m">
                     <span>{card.project}</span>
                     {card.dueDate && <span className="due">due {card.dueDate}</span>}
@@ -85,7 +85,7 @@ export default function Board() {
                 </motion.div>
               ) : (
                 <div key={card.id} draggable onDragStart={(e) => handleDragStart(e, card)} className="kc">
-                  <div className="t">{card.title}</div>
+                  <div className="t" title={card.title}>{card.title}</div>
                   <div className="m">
                     <span>{card.project}</span>
                     {card.dueDate && <span className="due">due {card.dueDate}</span>}
