@@ -1,17 +1,34 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { test, expect, vi, beforeEach } from 'vitest';
 import App from './App';
 
 beforeEach(() => {
   global.fetch = vi.fn(() =>
-    Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    Promise.resolve({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          enabled: true,
+          counts: { backlog: 0, next: 0, inprogress: 0, done: 0 },
+          columns: { backlog: [], next: [], inprogress: [], done: [] },
+        }),
+    })
   );
 });
 
-test('renders nav with all four screen labels', () => {
+// NOTE: nav buttons read as "Overview1" etc (label + keyboard hint), and the
+// active screen also renders an <h1> with the same word — query nav by role.
+test('renders the Atlas shell with all five nav entries and the agent switcher', () => {
   render(<App />);
-  expect(screen.getByText('Home')).toBeInTheDocument();
-  expect(screen.getByText('Wrapped')).toBeInTheDocument();
-  expect(screen.getByText('Character')).toBeInTheDocument();
-  expect(screen.getByText('Collection')).toBeInTheDocument();
+  ['Overview', 'Projects', 'Board', 'Skills', 'Settings'].forEach((l) =>
+    expect(screen.getByRole('button', { name: new RegExp(l) })).toBeInTheDocument()
+  );
+  expect(screen.getByRole('button', { name: /Claude/ })).toBeInTheDocument();
+});
+
+test('starts on Overview and navigates to Skills on click', async () => {
+  render(<App />);
+  expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+  screen.getByRole('button', { name: /Skills/ }).click();
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Skills' })).toBeInTheDocument());
 });
