@@ -144,6 +144,45 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .badge.new::after{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(120deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:250% 100%;animation:shimmer 3.2s var(--e) infinite}
 @keyframes shimmer{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
 
+/* ============ PROJECTS ============ */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pcard{background:linear-gradient(170deg,var(--elev),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .4s var(--e),box-shadow .4s,border-color .3s;transform-style:preserve-3d}
+.pcard:hover{border-color:var(--line2);box-shadow:0 26px 50px -30px #000}
+.shots{display:flex;gap:8px;padding:14px 14px 0;perspective:800px}
+.shot{flex:1;height:132px;border-radius:11px;border:1px solid var(--line2);overflow:hidden;position:relative;background:var(--ink)}
+.shot .bar{height:16px;background:#ffffff0d;display:flex;align-items:center;gap:3px;padding:0 6px}
+.shot .bar i{width:5px;height:5px;border-radius:50%;background:#ffffff30}
+.shot .body{position:absolute;inset:16px 0 0;padding:8px}
+/* faux screens */
+.fx-map{background:linear-gradient(135deg,#16324a,#0e2233);position:absolute;inset:16px 0 0}
+.fx-map::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 16px),radial-gradient(circle at 60% 45%,var(--teal) 0 4px,transparent 5px)}
+.fx-map::after{content:"";position:absolute;left:56%;top:38%;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 4px #37c9c033}
+.fx-bar{position:absolute;inset:16px 0 0;background:linear-gradient(180deg,#101820,#0b1116)}
+.fx-bar b{position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:9px;color:var(--amber);background:#0006;padding:2px 5px;border-radius:4px}
+.fx-chart{position:absolute;inset:16px 0 0;padding:10px;display:flex;align-items:flex-end;gap:5px}
+.fx-chart span{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--teal),transparent)}
+.fx-list{position:absolute;inset:16px 0 0;padding:9px;display:flex;flex-direction:column;gap:6px}
+.fx-list u{height:9px;border-radius:3px;background:#ffffff12;text-decoration:none;display:block}
+.fx-grid{position:absolute;inset:16px 0 0;padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fx-grid u{border-radius:6px;background:linear-gradient(140deg,#ffffff14,#ffffff05)}
+.pbody{padding:14px}
+.pbody .top{display:flex;align-items:center;gap:10px}
+.picon{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--elev2);border:1px solid var(--line)}
+.pbody h3{font-size:15px;font-weight:700} .pbody .path{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.stack{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:6px;background:var(--elev2);color:var(--dim);border:1px solid var(--line)}
+.pbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:4px}
+.pmeta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:7px}
+.s-ship{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.s-prep{color:var(--amber);background:color-mix(in srgb,var(--amber) 15%,transparent)}
+.s-build{color:var(--teal);background:color-mix(in srgb,var(--teal) 15%,transparent)}
+.s-ref{color:var(--dim);background:var(--elev2)}
+.agtag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.agtag .d{width:6px;height:6px;border-radius:50%}
+
 /* ============ STUB (unbuilt screens) ============ */
 .stub{border:1px dashed var(--line2);border-radius:var(--r);background:color-mix(in srgb,var(--panel) 60%,transparent);padding:28px;max-width:620px;display:flex;flex-direction:column;gap:8px}
 .stub-badge{align-self:flex-start;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--amber);border-radius:6px;padding:3px 9px;font-weight:700;margin-bottom:4px}
