@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { computeLayout, colorForFamily, shortName } from './layout';
 
+function truncateLabel(name, max = 12) {
+  return name.length > max ? `${name.slice(0, max - 1)}…` : name;
+}
+
 export default function SkillMap({ skills, links }) {
   const nodes = useMemo(() => computeLayout(skills), [skills]);
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
@@ -28,13 +32,13 @@ export default function SkillMap({ skills, links }) {
           <g key={n.id} className="sknode">
             <circle cx={n.x} cy={n.y} r={n.r * 1.7} fill={n.color} fillOpacity="0.15" />
             <circle cx={n.x} cy={n.y} r={n.r * 0.7} fill={n.color} />
-            <text x={n.x} y={n.y + n.r + 4} textAnchor="middle" className="sklabel">{shortName(n.id)}</text>
+            <text x={n.x} y={n.y + n.r + 4} textAnchor="middle" className="sklabel">{truncateLabel(shortName(n.id))}</text>
           </g>
         ))}
       </svg>
       <div className="sklegend">
         {families.map((f) => (
-          <span key={f}><i style={{ background: colorForFamily(f) }} />{f}</span>
+          <span key={f}><i style={{ background: colorForFamily(f, families) }} />{f}</span>
         ))}
       </div>
     </div>

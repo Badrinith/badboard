@@ -14,8 +14,15 @@ test('colorForFamily is deterministic for the same family name', () => {
 });
 
 test('colorForFamily can differ across distinct family names', () => {
-  const colors = new Set(['superpowers', 'anthropic-skills', 'product-management', 'personal'].map(colorForFamily));
+  const families = ['superpowers', 'anthropic-skills', 'product-management', 'personal'];
+  const colors = new Set(families.map((f) => colorForFamily(f, families)));
   expect(colors.size).toBeGreaterThan(1);
+});
+
+test('colorForFamily assigns every family in a short list its own color', () => {
+  const families = ['superpowers', 'anthropic-skills', 'product-management', 'personal'];
+  const colors = new Set(families.map((f) => colorForFamily(f, families)));
+  expect(colors.size).toBe(families.length);
 });
 
 test('radiusFor grows with usage but stays clamped between 3 and 9', () => {

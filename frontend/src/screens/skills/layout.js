@@ -17,8 +17,9 @@ export function shortName(id) {
   return idx === -1 ? id : id.slice(idx + 1);
 }
 
-export function colorForFamily(family) {
-  const idx = hashString(family) % PALETTE.length;
+export function colorForFamily(family, allFamilies = [family]) {
+  const pos = allFamilies.indexOf(family);
+  const idx = pos === -1 ? hashString(family) % PALETTE.length : pos % PALETTE.length;
   return `var(${PALETTE[idx]})`;
 }
 
@@ -39,11 +40,11 @@ export function computeLayout(skills) {
     const anchorY = 50 + Math.sin(angle) * anchorRadius;
 
     members.forEach((skill, mi) => {
-      const spread = members.length <= 1 ? 0 : 14;
+      const spread = members.length <= 1 ? 0 : 20;
       const subAngle = (2 * Math.PI * mi) / members.length;
       const x = clamp(anchorX + Math.cos(subAngle) * spread, 10, 90);
       const y = clamp(anchorY + Math.sin(subAngle) * spread, 10, 90);
-      nodes.push({ id: skill.id, family, x, y, r: radiusFor(skill.usageCount), color: colorForFamily(family) });
+      nodes.push({ id: skill.id, family, x, y, r: radiusFor(skill.usageCount), color: colorForFamily(family, families) });
     });
   });
 

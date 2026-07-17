@@ -27,6 +27,7 @@ export default function Skills() {
   }
 
   const max = caught[0].usageCount;
+  const families = Array.from(new Set(caught.map((s) => s.family))).sort();
 
   return (
     <>
@@ -38,7 +39,7 @@ export default function Skills() {
           {caught.map((s, i) => (
             <div className="skrow" key={s.id}>
               <span className="rk">{String(i + 1).padStart(2, '0')}</span>
-              <span className="rare" style={{ background: colorForFamily(s.family) }} />
+              <span className="rare" style={{ background: colorForFamily(s.family, families) }} />
               <span className="nm">
                 {shortName(s.id)}
                 <em>{s.family}{s.usedIn.length ? ` · ${s.usedIn.join(', ')}` : ''}</em>
