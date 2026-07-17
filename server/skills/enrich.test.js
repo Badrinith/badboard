@@ -51,3 +51,27 @@ test('attachEnrichment adds family and usedIn from touched-project roots', () =>
   expect(init.family).toBe('personal');
   expect(init.usedIn).toEqual([]);
 });
+
+test('attachEnrichment dedupes usedIn on final project name, not root path', () => {
+  const home = tmpHome();
+  // Create two different root paths with the same basename
+  const backend1 = path.join(home, 'work', 'backend');
+  const backend2 = path.join(home, 'side-projects', 'backend');
+  fs.mkdirSync(path.join(backend1, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(backend2, '.git'), { recursive: true });
+
+  const sessions = [
+    { skills: { 'superpowers:brainstorming': 1 }, filePaths: [path.join(backend1, 'a.js')] },
+    { skills: { 'superpowers:brainstorming': 1 }, filePaths: [path.join(backend2, 'b.js')] },
+  ];
+  const catalog = [{ id: 'superpowers:brainstorming', usageCount: 2 }];
+
+  const enriched = attachEnrichment(catalog, sessions, home);
+  const brainstorming = enriched.find((e) => e.id === 'superpowers:brainstorming');
+
+  // usedIn should not have duplicate 'backend' entries
+  expect(brainstorming.usedIn).toEqual(['backend']);
+  expect(brainstorming.usedIn).toHaveLength(1);
+  // Ensure no duplicates
+  expect(new Set(brainstorming.usedIn).size).toBe(brainstorming.usedIn.length);
+});

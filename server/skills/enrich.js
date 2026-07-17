@@ -47,7 +47,7 @@ function attachEnrichment(catalog, sessions, homeDir) {
   return catalog.map((entry) => ({
     ...entry,
     family: familyFor(entry.id),
-    usedIn: Array.from(usedIn.get(entry.id) || []).map((root) => path.basename(root)).sort(),
+    usedIn: [...new Set(Array.from(usedIn.get(entry.id) || []).map((root) => path.basename(root)))].sort(),
   }));
 }
 
