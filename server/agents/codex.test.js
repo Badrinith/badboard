@@ -26,9 +26,15 @@ test('parseCodexSession returns correct session shape', () => {
 });
 
 test('parseCodexSession returns null for file with no session_meta', () => {
-  const tmpFile = '/tmp/no-meta.jsonl';
-  require('fs').writeFileSync(tmpFile, '{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":100}}}}\n');
-  expect(parseCodexSession(tmpFile)).toBeNull();
+  const fs = require('fs');
+  const os = require('os');
+  const tmpFile = require('path').join(os.tmpdir(), `no-meta-${process.pid}.jsonl`);
+  fs.writeFileSync(tmpFile, '{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"total_tokens":100}}}}\n');
+  try {
+    expect(parseCodexSession(tmpFile)).toBeNull();
+  } finally {
+    fs.unlinkSync(tmpFile);
+  }
 });
 
 test('codex adapter has correct shape', () => {

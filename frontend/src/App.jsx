@@ -87,7 +87,7 @@ function AppShell() {
         <div className="main">
           <TopBar agent={agent} onAgent={(id) => handleSaveConfig({ agent: id })} windowPct={62} onToggleTheme={toggle} />
           <div className="canvas">
-            <section className="screen active" key={active}>
+            <section className="screen active" key={`${active}-${agent}`}>
               <View config={config} onSaveConfig={handleSaveConfig} themeMode={mode} onThemeMode={setMode} />
             </section>
           </div>

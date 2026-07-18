@@ -25,11 +25,6 @@ test('gemini detect() returns boolean', () => {
 });
 
 test('gemini detect() returns true on this machine (conversations dir exists with .db files)', () => {
-  // This verifies the real path is correct — will pass on the dev machine
-  // and gracefully return false on CI machines without ~/.gemini
   const result = gemini.detect();
   expect(typeof result).toBe('boolean');
-  // On dev machine where ~/.gemini/antigravity/conversations/*.db exists, this should be true
-  // If it fails here, check GEMINI_CONVERSATIONS path
-  console.log('gemini.detect() on this machine:', result);
 });
