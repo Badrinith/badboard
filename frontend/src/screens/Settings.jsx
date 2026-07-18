@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { fetchAgents } from '../api';
+
 // Accent hexes are the prototype's own swatch values (atlas-prototype.html line 414).
 const ACCENTS = ['#F5B33F', '#37C9C0', '#8B93FF', '#4ADE80', '#F4547E'];
 const SCREEN_TOGGLES = [
@@ -15,6 +18,11 @@ function cap(s) {
 }
 
 export default function Settings({ config, onSaveConfig, themeMode, onThemeMode }) {
+  const [agents, setAgents] = useState([]);
+  useEffect(() => {
+    fetchAgents().then(setAgents).catch(() => {});
+  }, []);
+
   const head = (
     <div className="scrhead">
       <div>
@@ -45,12 +53,16 @@ export default function Settings({ config, onSaveConfig, themeMode, onThemeMode 
           <div className="conn">
             <div className="ci" style={{ background: 'color-mix(in srgb,var(--codex) 20%,transparent)', color: 'var(--codex)' }}>Cx</div>
             <div className="lbl"><b>OpenAI Codex</b><p>~/.codex/sessions</p></div>
-            <span className="btn ghost">Ships in Phase F</span>
+            <span className={`btn ${agents.find((a) => a.id === 'codex')?.connected ? 'on' : 'ghost'}`}>
+              {agents.find((a) => a.id === 'codex')?.connected ? '✓ Connected' : 'Not connected'}
+            </span>
           </div>
           <div className="conn">
             <div className="ci" style={{ background: 'color-mix(in srgb,var(--gemini) 20%,transparent)', color: 'var(--gemini)' }}>G</div>
-            <div className="lbl"><b>Gemini</b><p>~/.gemini/history</p></div>
-            <span className="btn ghost">Ships in Phase F</span>
+            <div className="lbl"><b>Gemini</b><p>~/.gemini/antigravity/conversations</p></div>
+            <span className={`btn ${agents.find((a) => a.id === 'gemini')?.connected ? 'on' : 'ghost'}`}>
+              {agents.find((a) => a.id === 'gemini')?.connected ? '✓ Connected' : 'Not connected'}
+            </span>
           </div>
         </div>
 

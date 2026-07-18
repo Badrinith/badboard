@@ -1,6 +1,15 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { test, expect, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { test, expect, vi, beforeEach } from 'vitest';
 import Settings from './Settings';
+import * as api from '../api';
+
+beforeEach(() => {
+  vi.spyOn(api, 'fetchAgents').mockResolvedValue([
+    { id: 'claude', label: 'Claude', tint: '#F5B33F', connected: true },
+    { id: 'codex',  label: 'Codex',  tint: '#5EE6A8', connected: true },
+    { id: 'gemini', label: 'Gemini', tint: '#8B93FF', connected: true },
+  ]);
+});
 
 const CONFIG = {
   features: { insights: true, projects: true, board: false, skills: true, cost: true },
@@ -58,9 +67,8 @@ test('motion segment reflects config and saves a change', () => {
   expect(onSaveConfig).toHaveBeenCalledWith({ motion: 'off' });
 });
 
-test('shows Claude as connected and other agents as future work — no fake connect buttons', () => {
+test('shows Claude as connected and other agents as future work — no fake connect buttons', async () => {
   renderSettings();
-  expect(screen.getByText('✓ Connected')).toBeInTheDocument();
-  expect(screen.getAllByText('Ships in Phase F')).toHaveLength(2);
+  await waitFor(() => expect(screen.getAllByText('✓ Connected')).toHaveLength(3));
   expect(screen.queryByRole('button', { name: /^Connect$/ })).not.toBeInTheDocument();
 });

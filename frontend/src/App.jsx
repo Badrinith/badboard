@@ -37,6 +37,7 @@ function AppShell() {
     setConfig(cfg);
     if (cfg.motion) setLevel(cfg.motion);
     applyAccent(cfg.accent);
+    setAgent(cfg.agent || 'claude');
   }
 
   useEffect(() => { fetchConfig().then(applyConfig).catch(() => setConfig(null)); }, []);
@@ -84,7 +85,7 @@ function AppShell() {
       <div className="app">
         <NavRail active={active} onNavigate={setActive} enabled={enabled} />
         <div className="main">
-          <TopBar agent={agent} onAgent={setAgent} windowPct={62} onToggleTheme={toggle} />
+          <TopBar agent={agent} onAgent={(id) => handleSaveConfig({ agent: id })} windowPct={62} onToggleTheme={toggle} />
           <div className="canvas">
             <section className="screen active" key={active}>
               <View config={config} onSaveConfig={handleSaveConfig} themeMode={mode} onThemeMode={setMode} />

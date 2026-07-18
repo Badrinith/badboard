@@ -30,6 +30,13 @@ export function fetchConfig() {
   return getJson(`${BASE}/config`);
 }
 
+export function fetchAgents() {
+  return fetch(`${BASE}/agents`).then((r) => {
+    if (!r.ok) throw new Error('agents failed');
+    return r.json();
+  });
+}
+
 export function fetchOverview() {
   return getJson(`${BASE}/overview`);
 }
