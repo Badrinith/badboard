@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #0A0E12;
+        --panel: #0F151A;
+        --elev: #151D23;
+        --amber: #F5B33F;
+        --teal: #37C9C0;
+        --violet: #8B93FF;
+        --text: #E7EEF2;
+        --dim: #8F9DA8;
+        --e: cubic-bezier(.22, 1, .36, 1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html, body {
+        width: 1080px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ink);
+        font-family: -apple-system, system-ui, "SF Pro Display", sans-serif;
+      }
+
+      body {
+        color: var(--text);
+      }
+
+      #root {
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+
+      .clip {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Logo animation */
+      .logo {
+        width: 120px;
+        height: 120px;
+        position: relative;
+        display: inline-block;
+      }
+
+      .bar {
+        position: absolute;
+        width: 24px;
+        border-radius: 8px;
+        transform-origin: center bottom;
+      }
+
+      .bar1 {
+        height: 60px;
+        background: var(--amber);
+        left: -40px;
+        animation: pulse 2.8s ease-in-out 0s infinite;
+      }
+
+      .bar2 {
+        height: 72px;
+        background: var(--teal);
+        left: 50%;
+        transform: translateX(-50%);
+        animation: pulse 2.8s ease-in-out 0.35s infinite;
+      }
+
+      .bar3 {
+        height: 48px;
+        background: var(--violet);
+        right: -40px;
+        animation: pulse 2.8s ease-in-out 0.7s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: scaleY(1); opacity: 1; }
+        50% { transform: scaleY(0.6); opacity: 0.75; }
+      }
+
+      .hero-content {
+        text-align: center;
+        z-index: 10;
+      }
+
+      .hero-title {
+        font-size: 56px;
+        font-weight: bold;
+        margin-top: 24px;
+      }
+
+      .hero-subtitle {
+        font-size: 24px;
+        color: var(--dim);
+        margin-top: 12px;
+      }
+
+      .caption {
+        font-size: 28px;
+        font-weight: 600;
+        position: absolute;
+        bottom: 48px;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+
+      .screen-label {
+        font-size: 32px;
+        font-weight: 600;
+        position: absolute;
+        top: 48px;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+
+      /* Agent buttons */
+      .agents {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 24px;
+      }
+
+      .agent-btn {
+        width: 140px;
+        height: 60px;
+        border: 2px solid var(--elev);
+        border-radius: 12px;
+        background: var(--panel);
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .agent-btn.active {
+        box-shadow: 0 0 16px currentColor;
+      }
+
+      .agent-btn.claude { color: var(--amber); border-color: var(--amber); }
+      .agent-btn.codex { color: var(--teal); border-color: var(--teal); }
+      .agent-btn.gemini { color: var(--violet); border-color: var(--violet); }
+
+      /* Cards */
+      .card {
+        width: 160px;
+        padding: 16px;
+        background: var(--elev);
+        border-radius: 8px;
+        border-left: 3px solid var(--amber);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .cards-container {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 64px;
+      }
+
+      /* Stats */
+      .stat-value {
+        font-size: 64px;
+        font-weight: bold;
+        color: var(--amber);
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: var(--dim);
+        margin-top: 8px;
+        text-transform: uppercase;
+      }
+
+      /* SVG chart */
+      .chart-container {
+        width: 200px;
+        height: 80px;
+        margin-top: 24px;
+      }
+
+      svg {
+        filter: drop-shadow(0 2px 8px rgba(55, 201, 192, 0.1));
+      }
+
+      /* Nodes */
+      .nodes {
+        display: grid;
+        grid-template-columns: repeat(4, 80px);
+        gap: 20px;
+        justify-content: center;
+        margin-top: 32px;
+      }
+
+      .node {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--elev);
+        border: 2px solid var(--teal);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+      }
+
+      /* Theme toggle */
+      .theme-toggle {
+        display: flex;
+        gap: 16px;
+      }
+
+      .toggle-btn {
+        width: 120px;
+        height: 50px;
+        border: 2px solid var(--elev);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--dim);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .toggle-btn.active {
+        background: var(--elev);
+        color: var(--text);
+        border-color: var(--amber);
+      }
+
+      /* Outro */
+      .outro-content {
+        text-align: center;
+        z-index: 10;
+      }
+
+      .github-link {
+        font-size: 20px;
+        color: var(--teal);
+        font-weight: 600;
+        margin-top: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-8amg" id="root" data-composition-id="main" data-start="0" data-duration="45" data-width="1080" data-height="1080">
+
+      <!-- Scene 1: Hero (0-5s) -->
+      <div data-hf-id="hf-h78v" id="hero" class="clip" data-start="0" data-duration="5" data-track-index="1" style="background: linear-gradient(135deg, #0a0e12 0%, #0f151a 100%); flex-direction: column;">
+        <div data-hf-id="hf-vz54" class="hero-content">
+          <div data-hf-id="hf-e319" class="logo">
+            <div data-hf-id="hf-v5ax" class="bar bar1"></div>
+            <div data-hf-id="hf-z3ey" class="bar bar2"></div>
+            <div data-hf-id="hf-594r" class="bar bar3"></div>
+          </div>
+          <div data-hf-id="hf-hta8" class="hero-title">BadBoard</div>
+          <div data-hf-id="hf-9qh2" class="hero-subtitle">Multi-Agent Dashboard</div>
+        </div>
+      </div>
+
+      <!-- Scene 2: Agent Switcher (5-13s) -->
+      <div data-hf-id="hf-brnt" id="agents-scene" class="clip" data-start="5" data-duration="8" data-track-index="1" style="background: linear-gradient(135deg, #0f151a 0%, #151d23 100%); flex-direction: column;">
+        <div data-hf-id="hf-ggtd" class="screen-label">Agent Switcher</div>
+        <div data-hf-id="hf-4gsa" class="agents">
+          <button data-hf-id="hf-sv25" class="agent-btn claude active">Claude</button>
+          <button data-hf-id="hf-9h19" class="agent-btn codex">Codex</button>
+          <button data-hf-id="hf-aqy3" class="agent-btn gemini">Gemini</button>
+        </div>
+        <div data-hf-id="hf-ftk3" class="caption">Switch agents in one click</div>
+      </div>
+
+      <!-- Scene 3: Board (13-21s) -->
+      <div data-hf-id="hf-2car" id="board-scene" class="clip" data-start="13" data-duration="8" data-track-index="1" style="background: var(--ink); flex-direction: column;">
+        <div data-hf-id="hf-w8zz" class="screen-label">Board</div>
+        <div data-hf-id="hf-w0cf" class="cards-container">
+          <div data-hf-id="hf-epho" class="card">Task 1</div>
+          <div data-hf-id="hf-dikl" class="card">Task 2</div>
+          <div data-hf-id="hf-dwvm" class="card">Task 3</div>
+          <div data-hf-id="hf-fwer" class="card">Task 4</div>
+        </div>
+        <div data-hf-id="hf-sop6" class="caption">Real-time task tracking</div>
+      </div>
+
+      <!-- Scene 4: Analytics (21-29s) -->
+      <div data-hf-id="hf-1le4" id="analytics-scene" class="clip" data-start="21" data-duration="8" data-track-index="1" style="background: linear-gradient(135deg, #0a0e12 0%, #151d23 100%); flex-direction: column;">
+        <div data-hf-id="hf-039j" class="screen-label">Analytics</div>
+        <div data-hf-id="hf-8d8g" style="text-align: center;">
+          <div data-hf-id="hf-4vvf" class="stat-value">7</div>
+          <div data-hf-id="hf-r9d4" class="stat-label">Builder Level</div>
+        </div>
+        <div data-hf-id="hf-ig1q" class="chart-container">
+          <svg data-hf-id="hf-1oqx" viewBox="0 0 200 80" preserveAspectRatio="none">
+            <defs data-hf-id="hf-mh0t">
+              <lineargradient data-hf-id="hf-oqq2" id="grad" x1="0" x2="0" y1="0" y2="1">
+                <stop data-hf-id="hf-du2o" offset="0%" stop-color="#37C9C0" stop-opacity="0.3" />
+                <stop data-hf-id="hf-n6fm" offset="100%" stop-color="#37C9C0" stop-opacity="0" />
+              </lineargradient>
+            </defs>
+            <path data-hf-id="hf-dsn2" d="M0,60 L50,30 L100,50 L150,20 L200,40 L200,80 L0,80 Z" fill="url(#grad)" />
+            <polyline data-hf-id="hf-a7vb" points="0,60 50,30 100,50 150,20 200,40" fill="none" stroke="#37C9C0" stroke-width="2" />
+          </svg>
+        </div>
+        <div data-hf-id="hf-po4k" class="caption">Beautiful token analytics</div>
+      </div>
+
+      <!-- Scene 5: Skills (29-37s) -->
+      <div data-hf-id="hf-jpx0" id="skills-scene" class="clip" data-start="29" data-duration="8" data-track-index="1" style="background: var(--panel); flex-direction: column;">
+        <div data-hf-id="hf-6019" class="screen-label">Skills Map</div>
+        <div data-hf-id="hf-g17r" class="nodes">
+          <div data-hf-id="hf-xwec" class="node">S1</div>
+          <div data-hf-id="hf-wph9" class="node">S2</div>
+          <div data-hf-id="hf-x3sa" class="node">S3</div>
+          <div data-hf-id="hf-z3bf" class="node">S4</div>
+          <div data-hf-id="hf-zhmg" class="node">S5</div>
+          <div data-hf-id="hf-yapd" class="node">S6</div>
+          <div data-hf-id="hf-yp0e" class="node">S7</div>
+          <div data-hf-id="hf-0ojj" class="node">S8</div>
+        </div>
+        <div data-hf-id="hf-jbq5" class="caption">Skill map visualization</div>
+      </div>
+
+      <!-- Scene 6: Settings (37-41s) -->
+      <div data-hf-id="hf-gsvi" id="settings-scene" class="clip" data-start="37" data-duration="4" data-track-index="1" style="background: linear-gradient(135deg, #0f151a 0%, #0a0e12 100%); flex-direction: column;">
+        <div data-hf-id="hf-ea30" class="screen-label">Settings</div>
+        <div data-hf-id="hf-kz8s" class="theme-toggle">
+          <button data-hf-id="hf-kyp4" class="toggle-btn active">Dark</button>
+          <button data-hf-id="hf-bmce" class="toggle-btn">Light</button>
+        </div>
+        <div data-hf-id="hf-3xqu" class="caption">Fully customizable</div>
+      </div>
+
+      <!-- Scene 7: Outro (41-45s) -->
+      <div data-hf-id="hf-oz6j" id="outro" class="clip" data-start="41" data-duration="4" data-track-index="1" style="background: radial-gradient(circle at center, #1a2530 0%, #0a0e12 100%); flex-direction: column;">
+        <div data-hf-id="hf-p7ed" class="outro-content">
+          <div data-hf-id="hf-rugh" class="logo">
+            <div data-hf-id="hf-svot" class="bar bar1"></div>
+            <div data-hf-id="hf-chxq" class="bar bar2"></div>
+            <div data-hf-id="hf-e4aj" class="bar bar3"></div>
+          </div>
+          <div data-hf-id="hf-dd2v" class="hero-title">Built for developers</div>
+          <div data-hf-id="hf-2zxu" class="github-link">github.com/Badrinith/badboard</div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Hero fade-in
+      tl.from("#hero .hero-title", { opacity: 0, y: 20, duration: 0.8 }, 0.3);
+      tl.from("#hero .hero-subtitle", { opacity: 0, y: 20, duration: 0.8 }, 0.5);
+
+      // Agent scene
+      tl.from("#agents-scene .agents", { opacity: 0, y: 20, duration: 0.6 }, 5.2);
+      tl.from("#agents-scene .caption", { opacity: 0, duration: 0.8 }, 5.4);
+
+      // Board scene
+      tl.from("#board-scene .card", { opacity: 0, y: 16, duration: 0.5, stagger: 0.1 }, 13.2);
+      tl.from("#board-scene .caption", { opacity: 0, duration: 0.8 }, 13.5);
+
+      // Analytics scene
+      tl.from("#analytics-scene .stat-value", { opacity: 0, scale: 0.8, duration: 0.6 }, 21.2);
+      tl.from("#analytics-scene .chart-container", { opacity: 0, y: 20, duration: 0.8 }, 21.4);
+      tl.from("#analytics-scene .caption", { opacity: 0, duration: 0.8 }, 21.7);
+
+      // Skills scene
+      tl.from("#skills-scene .node", { opacity: 0, scale: 0, duration: 0.6, stagger: 0.08 }, 29.2);
+      tl.from("#skills-scene .caption", { opacity: 0, duration: 0.8 }, 29.6);
+
+      // Settings scene
+      tl.from("#settings-scene .theme-toggle", { opacity: 0, y: 20, duration: 0.6 }, 37.2);
+      tl.from("#settings-scene .caption", { opacity: 0, duration: 0.8 }, 37.4);
+
+      // Outro fade-in
+      tl.from("#outro .logo", { opacity: 0, y: 20, duration: 0.8 }, 41.2);
+      tl.from("#outro .hero-title", { opacity: 0, y: 20, duration: 0.8 }, 41.3);
+      tl.from("#outro .github-link", { opacity: 0, y: 20, duration: 0.8 }, 41.5);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
