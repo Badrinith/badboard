@@ -18,6 +18,7 @@ const DEFAULT_CONFIG = {
   theme: 'dark',
   accent: '#F5B33F',
   tokenTarget: 20000000,
+  agent: 'claude',
   scanOptOut: [],
 };
 
