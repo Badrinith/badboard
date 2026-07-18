@@ -4,6 +4,7 @@ const apiRouter = require('./routes/api');
 const boardRouter = require('./routes/board');
 const configRouter = require('./routes/config');
 const overviewRouter = require('./routes/overview');
+const agentsRouter = require('./routes/agents');
 const projectsRouter = require('./routes/projects');
 
 const app = express();
@@ -17,7 +18,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/board', boardRouter);
 app.use('/api/config', configRouter);
 app.use('/api/overview', overviewRouter);
-app.use('/api/agents', require('./routes/agents'));
+app.use('/api/agents', agentsRouter);
 
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
 app.get(/^(?!\/api)/, (req, res, next) => {

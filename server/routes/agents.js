@@ -1,11 +1,10 @@
 const express = require('express');
-const { ADAPTERS } = require('../agents/registry');
-const { loadConfig } = require('../state/config');
+const { ADAPTERS, getActiveAdapter } = require('../agents/registry');
 
 const router = express.Router();
 
 router.get('/', (req, res) => {
-  const activeId = loadConfig().agent || 'claude';
+  const activeId = getActiveAdapter().id;
   const result = ADAPTERS.map((a) => ({
     id: a.id,
     label: a.label,
