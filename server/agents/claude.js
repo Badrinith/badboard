@@ -1,3 +1,4 @@
+const fs = require('fs');
 const { parseAllSessionsCached } = require('../parsers/sessionsCached');
 const { CLAUDE_PROJECTS } = require('../lib/paths');
 const { clearRootCache } = require('../projects/discover');
@@ -7,7 +8,6 @@ const claude = {
   label: 'Claude',
   tint: '#F5B33F',
   detect() {
-    const fs = require('fs');
     return fs.existsSync(CLAUDE_PROJECTS);
   },
   async parseSessions() {
