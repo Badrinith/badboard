@@ -1,18 +1,17 @@
 const os = require('os');
 const express = require('express');
-const { parseAllSessionsCached } = require('../parsers/sessionsCached');
 const { loadClaudeJson } = require('../parsers/claudeJson');
 const { loadInstalledPlugins } = require('../parsers/installedPlugins');
 const { buildSkillCatalog } = require('../parsers/skillCatalog');
 const { buildPluginCatalog } = require('../parsers/pluginCatalog');
 const { buildSkillLinks, attachEnrichment } = require('../skills/enrich');
-const { clearRootCache } = require('../projects/discover');
 const { isFeatureEnabled } = require('../state/config');
+const { getActiveSessions } = require('../agents/registry');
 const {
   computeSummary, filterSince, computeStreak, mascotState,
   xpFor, levelFor, xpForLevel, computeProjects, computeAchievements, computeWrapped,
 } = require('../aggregate');
-const { CLAUDE_HOME, CLAUDE_PROJECTS, CLAUDE_JSON_PATH, INSTALLED_PLUGINS_PATH } = require('../lib/paths');
+const { CLAUDE_HOME, CLAUDE_JSON_PATH, INSTALLED_PLUGINS_PATH } = require('../lib/paths');
 
 const router = express.Router();
 
@@ -24,7 +23,7 @@ function filterByRange(sessions, range) {
 }
 
 router.get('/summary', async (req, res) => {
-  const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
+  const sessions = await getActiveSessions();
   const claudeJson = loadClaudeJson(CLAUDE_JSON_PATH);
   const skillUsage = claudeJson.skillUsage || {};
   const distinctSkillsUsed = Object.keys(skillUsage).length;
@@ -49,8 +48,7 @@ router.get('/skills', async (req, res) => {
 
   const claudeJson = loadClaudeJson(CLAUDE_JSON_PATH);
   const installedPlugins = loadInstalledPlugins(INSTALLED_PLUGINS_PATH);
-  const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
-  clearRootCache();
+  const sessions = await getActiveSessions();
   const catalog = buildSkillCatalog(CLAUDE_HOME, installedPlugins, claudeJson.skillUsage || {});
 
   res.json({
@@ -62,7 +60,7 @@ router.get('/skills', async (req, res) => {
 });
 
 router.get('/timeline', async (req, res) => {
-  const sessions = await parseAllSessionsCached(CLAUDE_PROJECTS);
+  const sessions = await getActiveSessions();
   const range = req.query.range === 'month' ? 'month' : 'all';
   const filtered = filterByRange(sessions, range);
   const claudeJson = loadClaudeJson(CLAUDE_JSON_PATH);
