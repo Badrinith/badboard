@@ -35,9 +35,9 @@ export default function Settings({ config, onSaveConfig, themeMode, onThemeMode 
 
   if (!config) return <>{head}<p className="mut">Loading your settings…</p></>;
 
-  const features = config.features || {};
-  const accent = config.accent || ACCENTS[0];
-  const motion = config.motion || 'full';
+  const features = config?.features || {};
+  const accent = config?.accent || ACCENTS[0];
+  const motion = config?.motion || 'full';
 
   return (
     <>

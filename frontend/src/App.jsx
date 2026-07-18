@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import './index.css';
 import NavRail, { SCREENS } from './shell/NavRail';
 import TopBar from './shell/TopBar';
+import ErrorBoundary from './shell/ErrorBoundary';
 import { MotionProvider, useMotionLevel } from './motion/MotionProvider';
 import { useTheme } from './theme/useTheme';
 import { fetchConfig, saveConfig } from './api';
@@ -88,7 +89,9 @@ function AppShell() {
           <TopBar agent={agent} onAgent={(id) => handleSaveConfig({ agent: id })} windowPct={62} onToggleTheme={toggle} />
           <div className="canvas">
             <section className="screen active" key={`${active}-${agent}`}>
-              <View config={config} onSaveConfig={handleSaveConfig} themeMode={mode} onThemeMode={setMode} />
+              <ErrorBoundary>
+                <View config={config} onSaveConfig={handleSaveConfig} themeMode={mode} onThemeMode={setMode} />
+              </ErrorBoundary>
             </section>
           </div>
         </div>

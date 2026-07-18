@@ -12,6 +12,13 @@ function tokenUnit(n) {
 }
 
 function Spark({ daily }) {
+  if (!daily || !Array.isArray(daily) || daily.length === 0) {
+    return (
+      <svg className="spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+        <text x="100" y="20" textAnchor="middle" fill="var(--dim)" fontSize="12">No data</text>
+      </svg>
+    );
+  }
   const max = Math.max(1, ...daily.map((d) => d.tokens));
   const pts = daily.map((d, i) => {
     const x = daily.length > 1 ? (i / (daily.length - 1)) * 200 : 0;
@@ -52,9 +59,11 @@ export default function Overview() {
   if (!d) return <>{head}<p className="mut">Reading your history…</p></>;
   if (d.enabled === false) return <>{head}<p className="mut">Insights are turned off in Settings.</p></>;
 
+  const achievements = Array.isArray(d.achievements) ? d.achievements : [];
+  const tools = typeof d.tools === 'object' && d.tools !== null ? d.tools : {};
   const pct = d.xpForNextLevel ? Math.min(100, Math.round((d.xp / d.xpForNextLevel) * 100)) : 100;
-  const unlocked = d.achievements.filter((a) => a.unlocked);
-  const topTools = Object.entries(d.tools).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
+  const unlocked = achievements.filter((a) => a.unlocked);
+  const topTools = Object.entries(tools).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
 
   return (
     <>
@@ -81,14 +90,14 @@ export default function Overview() {
 
         <div className="tile wide7 ach">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div className="k">Achievements · {unlocked.length} of {d.achievements.length} unlocked</div>
+            <div className="k">Achievements · {unlocked.length} of {achievements.length} unlocked</div>
           </div>
           <div className="achstrip">
             {/* NOTE: no badge is marked `.new`. computeAchievements has no unlock
                 timestamps, so we cannot know which is newest — labelling an
                 arbitrary one "NEW" would be fabricated state. Restore the `.new`
                 highlight only once achievements carry a real `unlockedAt`. */}
-            {d.achievements.map((a) => (
+            {achievements.map((a) => (
               <div key={a.id} className={`badge${a.unlocked ? '' : ' locked'}`}>
                 <div className="ic">{a.unlocked ? '★' : '☆'}</div>
                 <div>

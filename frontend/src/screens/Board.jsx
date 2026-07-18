@@ -51,9 +51,14 @@ export default function Board() {
   if (!board) return <>{head}<p className="mut">Loading your board…</p></>;
   if (board.enabled === false) return <>{head}<p className="mut">Board is turned off in Settings.</p></>;
 
+  const counts = board?.counts || {};
+  const columns = board?.columns || {};
+  const isEmpty = COLUMNS.every((col) => (counts[col.key] || 0) === 0);
+
   return (
     <>
       {head}
+      {isEmpty && <p className="mut">No ideas in flight — create one from your notes or plans.</p>}
       <div className="board">
         {COLUMNS.map((col) => (
           <div
@@ -64,9 +69,9 @@ export default function Board() {
           >
             <div className="colh">
               <span>{col.label}</span>
-              <span className="n num">{board.counts[col.key]}</span>
+              <span className="n num">{counts[col.key] || 0}</span>
             </div>
-            {board.columns[col.key].map((card) =>
+            {(columns[col.key] || []).map((card) =>
               animate ? (
                 <motion.div
                   key={card.id}
