@@ -40,6 +40,33 @@ test('shows the disabled state when the feature is off', async () => {
   await waitFor(() => expect(screen.getByText(/turned off in Settings/i)).toBeInTheDocument());
 });
 
+test('hero shows the active agent monogram, tint and live stats', async () => {
+  mock(DATA);
+  const { container, rerender } = render(
+    <MotionProvider initialLevel="off">
+      <Overview agent="claude" usage={{ percent: 62, label: 'weekly' }} openaiUsage={null} />
+    </MotionProvider>,
+  );
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument());
+
+  const hero = container.querySelector('.tile.hero');
+  expect(hero.style.getPropertyValue('--hero-tint')).toBe('#F5B33F');
+  expect(container.querySelector('.heromono').textContent).toBe('C');
+  expect(screen.getByText('Claude · Anthropic')).toBeInTheDocument();
+  expect(screen.getByText('62%')).toBeInTheDocument();
+  // No billing feed outside Codex — an em dash, never a fabricated $0.
+  expect(screen.getByText('no billing feed')).toBeInTheDocument();
+
+  rerender(
+    <MotionProvider initialLevel="off">
+      <Overview agent="codex" usage={{ percent: 20, label: 'weekly' }} openaiUsage={{ connected: true, spendUsd: 3.5, label: 'July spend' }} />
+    </MotionProvider>,
+  );
+  await waitFor(() => expect(container.querySelector('.heromono').textContent).toBe('{}'));
+  expect(container.querySelector('.tile.hero').style.getPropertyValue('--hero-tint')).toBe('#5EE6A8');
+  expect(screen.getByText('$3.50')).toBeInTheDocument();
+});
+
 test('omits the cost stat when cost estimates are turned off', async () => {
   mock({ ...DATA, cost: null });
   render(<MotionProvider initialLevel="off"><Overview /></MotionProvider>);

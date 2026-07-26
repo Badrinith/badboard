@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchOverview } from '../api';
 import { CountUp } from '../motion/primitives';
+import AgentHero from './AgentHero';
 
 function fmtTokens(n) {
   if (n >= 1e9) return (n / 1e9).toFixed(1);
@@ -42,9 +43,27 @@ function Spark({ daily }) {
   );
 }
 
-export default function Overview() {
+// Spend readout for the hero. Only Codex has a real billing feed (OpenAI Costs
+// API); the others show an em dash rather than a fabricated zero.
+function spendFor(agent, openaiUsage) {
+  if (agent !== 'codex') return { value: '—', note: 'no billing feed' };
+  if (!openaiUsage) return { value: '—', note: 'loading' };
+  if (openaiUsage.connected) {
+    return { value: `$${openaiUsage.spendUsd.toFixed(2)}`, note: openaiUsage.label };
+  }
+  return { value: 'connect', note: 'OpenAI admin key' };
+}
+
+export default function Overview({ agent = 'claude', usage, openaiUsage }) {
   const [d, setD] = useState(null);
-  useEffect(() => { fetchOverview().then(setD).catch(() => setD(null)); }, []);
+  // /api/overview is scoped to the server's active agent, so refetch whenever
+  // the agent changes. Overview is deliberately NOT remounted on that switch —
+  // the hero canvas has to keep running and just recolour.
+  useEffect(() => {
+    let alive = true;
+    fetchOverview().then((r) => alive && setD(r)).catch(() => alive && setD(null));
+    return () => { alive = false; };
+  }, [agent]);
 
   const head = (
     <div className="scrhead">
@@ -64,29 +83,22 @@ export default function Overview() {
   const pct = d.xpForNextLevel ? Math.min(100, Math.round((d.xp / d.xpForNextLevel) * 100)) : 100;
   const unlocked = achievements.filter((a) => a.unlocked);
   const topTools = Object.entries(tools).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
+  const hasUsage = usage && typeof usage.percent === 'number';
+  const spend = spendFor(agent, openaiUsage);
 
   return (
     <>
       {head}
       <div className="bento">
-        <div className="tile hero">
-          <div className="k">Builder level</div>
-          <div className="lvl">
-            <span className="big num"><CountUp value={d.level} /></span>
-            <div style={{ paddingBottom: 8 }}>
-              <div style={{ fontWeight: 700 }}>{d.levelTitle}</div>
-              <div className="sub" style={{ margin: 0, color: 'var(--faint)' }}>
-                {Math.max(0, d.xpForNextLevel - d.xp).toLocaleString()} XP to Lv {d.level + 1}
-              </div>
-            </div>
-          </div>
-          <div className="xpbar"><i style={{ width: `${pct}%` }} /></div>
-          <div className="row">
-            <div><div className="k">Sessions</div><b className="num"><CountUp value={d.sessions} /></b></div>
-            <div><div className="k">Active days</div><b className="num"><CountUp value={d.activeDays} /></b></div>
-            {d.cost && <div><div className="k">Est. cost</div><b className="num" title="Estimated from token counts — not a billed amount">${d.cost.usd.toFixed(0)}</b></div>}
-          </div>
-        </div>
+        <AgentHero
+          agent={agent}
+          sessions={d.sessions.toLocaleString()}
+          tokens={fmtTokens(d.tokens)}
+          tokenUnit={tokenUnit(d.tokens) ? `${tokenUnit(d.tokens) === 'B' ? 'billion' : 'million'} tokens` : 'tokens'}
+          usage={{ value: hasUsage ? `${usage.percent}%` : '—', label: hasUsage ? usage.label : 'no usage data' }}
+          spend={spend.value}
+          spendNote={spend.note}
+        />
 
         <div className="tile wide7 ach">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -106,6 +118,24 @@ export default function Overview() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Builder level moved out of the hero (the hero is now the agent
+            particle field) — it keeps the XP bar and sits under achievements. */}
+        <div className="tile wide7 lvltile">
+          <div className="lvlrow">
+            <span className="k">Builder level</span>
+            <b className="num lvlnum"><CountUp value={d.level} /></b>
+            <span className="lvltitle">{d.levelTitle}</span>
+            <span className="lvlxp num">
+              {Math.max(0, d.xpForNextLevel - d.xp).toLocaleString()} XP to Lv {d.level + 1}
+            </span>
+          </div>
+          <div className="xpbar"><i style={{ width: `${pct}%` }} /></div>
+          <div className="lvlmeta">
+            <span>{d.activeDays} active days</span>
+            {d.cost && <span title="Estimated from token counts — not a billed amount">Est. cost ${d.cost.usd.toFixed(0)}</span>}
           </div>
         </div>
 

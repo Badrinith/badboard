@@ -120,9 +120,21 @@ function AppShell() {
             onToggleTheme={toggle}
           />
           <div className="canvas">
-            <section className="screen active" key={`${active}-${agent}`}>
+            {/* Screens remount on agent switch so they refetch agent-scoped
+                data. Overview is the exception: its hero owns a long-running
+                canvas animation that must recolour in place, so it is keyed by
+                screen only and refetches off the `agent` prop instead. */}
+            <section className="screen active" key={active === 'overview' ? active : `${active}-${agent}`}>
               <ErrorBoundary>
-                <View config={config} onSaveConfig={handleSaveConfig} themeMode={mode} onThemeMode={setMode} />
+                <View
+                  config={config}
+                  onSaveConfig={handleSaveConfig}
+                  themeMode={mode}
+                  onThemeMode={setMode}
+                  agent={agent}
+                  usage={usage}
+                  openaiUsage={openaiUsage}
+                />
               </ErrorBoundary>
             </section>
           </div>
