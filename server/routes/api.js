@@ -6,7 +6,7 @@ const { buildSkillCatalog } = require('../parsers/skillCatalog');
 const { buildPluginCatalog } = require('../parsers/pluginCatalog');
 const { buildSkillLinks, attachEnrichment } = require('../skills/enrich');
 const { isFeatureEnabled } = require('../state/config');
-const { getActiveSessions } = require('../agents/registry');
+const { getActiveSessions, getSkillSessions } = require('../agents/registry');
 const {
   computeSummary, filterSince, computeStreak, mascotState,
   xpFor, levelFor, xpForLevel, computeProjects, computeAchievements, computeWrapped,
@@ -48,14 +48,15 @@ router.get('/skills', async (req, res) => {
 
   const claudeJson = loadClaudeJson(CLAUDE_JSON_PATH);
   const installedPlugins = loadInstalledPlugins(INSTALLED_PLUGINS_PATH);
-  const sessions = await getActiveSessions();
+  const sessions = await getSkillSessions();
   const catalog = buildSkillCatalog(CLAUDE_HOME, installedPlugins, claudeJson.skillUsage || {});
+  const caughtIds = new Set(catalog.filter((s) => s.caught).map((s) => s.id));
 
   res.json({
     enabled: true,
     skills: attachEnrichment(catalog, sessions, os.homedir()),
     plugins: buildPluginCatalog(claudeJson.pluginUsage || {}, installedPlugins),
-    links: buildSkillLinks(sessions),
+    links: buildSkillLinks(sessions, { keepIds: caughtIds }),
   });
 });
 

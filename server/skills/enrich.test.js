@@ -28,6 +28,18 @@ test('buildSkillLinks caps output at maxEdges', () => {
   expect(buildSkillLinks(sessions, 2)).toHaveLength(2);
 });
 
+test('buildSkillLinks accepts an options object for maxEdges', () => {
+  const sessions = [{ skills: { a: 1, b: 1, c: 1, d: 1 } }]; // 6 pairs
+  expect(buildSkillLinks(sessions, { maxEdges: 2 })).toHaveLength(2);
+});
+
+test('buildSkillLinks drops edges touching skills outside keepIds', () => {
+  const sessions = [{ skills: { a: 1, b: 1, ghost: 1 } }];
+  expect(buildSkillLinks(sessions, { keepIds: new Set(['a', 'b']) })).toEqual([
+    { source: 'a', target: 'b', weight: 1 },
+  ]);
+});
+
 test('attachEnrichment adds family and usedIn from touched-project roots', () => {
   const home = tmpHome();
   const repo = path.join(home, 'repo');
