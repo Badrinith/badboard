@@ -246,9 +246,30 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 /* Square box: the map's viewBox is 100x100, so stretching it to the height of
    the skill list would letterbox the constellation off the bottom of the fold. */
 .skmap{border:1px solid var(--line);border-radius:16px;background:radial-gradient(120% 100% at 30% 0,#12242422,transparent),var(--panel);position:relative;min-height:430px;aspect-ratio:1;overflow:hidden}
-.skmap svg{position:absolute;inset:0;width:100%;height:100%}
-.sklabel{font-family:var(--mono);font-size:3.2px;fill:var(--dim)}
-.sklegend{position:absolute;left:16px;bottom:14px;display:flex;gap:14px;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+/* Bottom inset reserves a band for the legend so it never sits on the map. */
+.skmap svg{position:absolute;left:0;right:0;top:0;bottom:54px;width:100%;height:auto}
+.sklabel{font-family:var(--mono);font-size:3px;fill:var(--dim)}
+
+/* --- Radial Hub motion. Positions are static (labels stay legible); only the
+   orbit guides, halos and link pulses move, so nothing reflows per frame. --- */
+.skorbit{fill:none;stroke:var(--line2);stroke-width:.25;stroke-dasharray:1.2 3.4;
+  transform-origin:50px 50px;animation:skspin 30s linear infinite}
+@keyframes skspin{to{transform:rotate(360deg)}}
+.skedge{stroke-dasharray:5 2.2;animation:skflow 3.2s linear infinite}
+@keyframes skflow{to{stroke-dashoffset:-7.2}}
+.skhalo{transform-box:fill-box;transform-origin:center;animation:skbreathe 4.6s ease-in-out infinite}
+@keyframes skbreathe{0%,100%{transform:scale(.92);fill-opacity:.14}50%{transform:scale(1.12);fill-opacity:.24}}
+.skhub-glow{fill:var(--teal);fill-opacity:.10;transform-box:fill-box;transform-origin:center;
+  animation:skpulse 3.4s ease-in-out infinite}
+@keyframes skpulse{0%,100%{transform:scale(1);fill-opacity:.10}50%{transform:scale(1.22);fill-opacity:.2}}
+.skhub-n{font-family:var(--mono);font-size:6px;font-weight:700;fill:var(--text)}
+.skhub-l{font-family:var(--mono);font-size:2.8px;fill:var(--faint);letter-spacing:.12em}
+.skstill .skorbit,.skstill .skedge,.skstill .skhalo,.skstill .skhub-glow{animation:none}
+/* Sits over the map, so it needs its own backing to stay readable when an
+   outer-ring node drifts underneath it. */
+.sklegend{position:absolute;left:12px;right:12px;bottom:11px;display:flex;flex-wrap:wrap;gap:5px 12px;
+  font-family:var(--mono);font-size:9.5px;color:var(--dim);padding:7px 10px;border-radius:11px;
+  background:color-mix(in srgb,var(--panel) 84%,transparent);backdrop-filter:blur(4px)}
 .sklegend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
 .sklist{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:3px}
 .sklist h3{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
@@ -261,6 +282,20 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .skrow .bar{width:74px;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
 .skrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber))}
 .skrow .ct{font-family:var(--mono);font-size:11px;color:var(--dim);width:34px;text-align:right}
+/* Declared after .skwrap/.skmap so these overrides win at equal specificity. */
+@media (max-width:900px){
+  /* Side by side, the map is squeezed to an unreadable width — stack instead. */
+  .skwrap{grid-template-columns:1fr}
+  .skmap{max-width:520px;min-height:0}
+}
+@media (max-width:600px){
+  .skmap{min-height:0}
+  /* Labels are sized in viewBox units, so they shrink with the box: below phone
+     width they are unreadable — the ranked list underneath carries the names. */
+  .sklabel{display:none}
+  .skmap svg{bottom:44px}
+  .sklegend{left:10px;right:10px;bottom:9px;gap:4px 10px;font-size:9px;padding:6px 8px}
+}
 
 /* ============ SETTINGS ============ */
 .setwrap{max-width:820px;display:flex;flex-direction:column;gap:16px}

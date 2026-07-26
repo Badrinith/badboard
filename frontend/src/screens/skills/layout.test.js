@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { colorForFamily, radiusFor, computeLayout, shortName } from './layout';
+import { colorForFamily, radiusFor, computeLayout, ringPlan, ringRadii, shortName } from './layout';
 
 test('shortName strips the colon prefix and everything before it', () => {
   expect(shortName('superpowers:brainstorming')).toBe('brainstorming');
@@ -31,22 +31,51 @@ test('colorForFamily falls back to a hashed color when no family list is given',
   expect(colors.size).toBeGreaterThan(1);
 });
 
-test('radiusFor grows with usage but stays clamped between 3 and 9', () => {
-  expect(radiusFor(0)).toBeCloseTo(3);
-  expect(radiusFor(1)).toBeCloseTo(4.3);
-  expect(radiusFor(100)).toBe(9);
+test('radiusFor grows with usage but stays clamped between 1.6 and 4', () => {
+  expect(radiusFor(0)).toBeCloseTo(1.6);
+  expect(radiusFor(1)).toBeCloseTo(2.02);
+  expect(radiusFor(100)).toBe(4);
 });
 
-test('radiusFor clamps negative usage to minimum radius of 3', () => {
-  expect(radiusFor(-10)).toBe(3);
-  expect(radiusFor(-100)).toBe(3);
+test('radiusFor clamps negative usage to the minimum radius', () => {
+  expect(radiusFor(-10)).toBe(1.6);
+  expect(radiusFor(-100)).toBe(1.6);
 });
 
 test('computeLayout places a single skill at the map center', () => {
   const nodes = computeLayout([{ id: 'solo', family: 'personal', usageCount: 2 }]);
   expect(nodes).toEqual([
-    { id: 'solo', family: 'personal', x: 50, y: 50, r: radiusFor(2), color: colorForFamily('personal', ['personal']) },
+    {
+      id: 'solo', family: 'personal', ring: 0, ringR: 0, angle: 0, x: 50, y: 50,
+      r: radiusFor(2), color: colorForFamily('personal', ['personal']),
+    },
   ]);
+});
+
+test('ringPlan spreads nodes over enough rings and accounts for every node', () => {
+  for (const n of [2, 5, 12, 26, 48, 90]) {
+    const plan = ringPlan(n);
+    expect(plan.reduce((a, b) => a + b, 0)).toBe(n);
+    expect(plan.every((c) => c > 0)).toBe(true);
+  }
+});
+
+test('ringRadii returns one growing, capped radius per ring', () => {
+  const radii = ringRadii(26);
+  expect(radii.length).toBe(ringPlan(26).length);
+  expect(radii[0]).toBe(21);
+  for (let i = 1; i < radii.length; i++) expect(radii[i]).toBeGreaterThan(radii[i - 1] - 0.001);
+  expect(Math.max(...radii)).toBeLessThanOrEqual(40);
+});
+
+test('computeLayout puts the most-used skills on the innermost ring', () => {
+  const skills = Array.from({ length: 26 }, (_, i) => ({
+    id: `s${String(i).padStart(2, '0')}`, family: 'personal', usageCount: 26 - i,
+  }));
+  const nodes = computeLayout(skills);
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  expect(byId.get('s00').ring).toBe(0);
+  expect(byId.get('s25').ring).toBe(Math.max(...nodes.map((n) => n.ring)));
 });
 
 test('computeLayout keeps every node inside the 10..90 viewBox margin', () => {

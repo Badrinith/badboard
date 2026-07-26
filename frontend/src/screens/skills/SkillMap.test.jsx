@@ -16,14 +16,14 @@ test('renders one node per skill and drops links to skills not in the catalog', 
   const { container } = render(<SkillMap skills={SKILLS} links={LINKS} />);
   expect(container.querySelectorAll('.sknode')).toHaveLength(3);
   expect(container.querySelectorAll('line')).toHaveLength(1);
-  expect(screen.getByText('brainstormi…')).toBeInTheDocument();
+  expect(screen.getByText('brainstorm…')).toBeInTheDocument();
   expect(screen.getByText('init')).toBeInTheDocument();
 });
 
 test('truncates long node labels so real skill names do not overlap in the map', () => {
   const skills = [{ id: 'superpowers:finishing-a-development-branch', family: 'superpowers', usageCount: 2 }];
   render(<SkillMap skills={skills} links={[]} />);
-  expect(screen.getByText('finishing-a…')).toBeInTheDocument();
+  expect(screen.getByText('finishing-…')).toBeInTheDocument();
   expect(screen.queryByText('finishing-a-development-branch')).not.toBeInTheDocument();
 });
 

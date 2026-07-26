@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BadBoard · Skills Constellation Redesigns</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151c; --elev:#161a22; --line:#232833; --line2:#2c3340;
+    --ink:#e8ebf2; --faint:#8b93a5; --mono:'SF Mono',ui-monospace,Menlo,monospace;
+    --tint:#F5B33F; --tint2:#c9852a; --glow:rgba(245,179,63,.55);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#141926,#0b0d12 60%);
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:0 0 80px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:linear-gradient(#0b0d12ee,#0b0d1288);border-bottom:1px solid var(--line);
+    padding:16px 0;margin-bottom:34px}
+  .top .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .brand{font-weight:800;letter-spacing:.2px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .brand .dot{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--tint),#8B93FF,#F5B33F,var(--tint));
+    box-shadow:0 0 18px var(--glow);animation:spin 9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .brand small{display:block;font-weight:500;color:var(--faint);font-size:11px;letter-spacing:.4px}
+  .switch{display:flex;gap:8px;margin-left:auto;background:var(--elev);padding:6px;border:1px solid var(--line);border-radius:14px}
+  .switch button{font:inherit;font-size:13px;font-weight:600;color:var(--faint);cursor:pointer;
+    border:0;background:transparent;padding:8px 16px;border-radius:10px;display:flex;align-items:center;gap:8px;transition:.25s}
+  .switch button .sw{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+  .switch button[data-a="claude"]{--c:#F5B33F}.switch button[data-a="codex"]{--c:#5EE6A8}.switch button[data-a="gemini"]{--c:#8B93FF}
+  .switch button.on{color:#0b0d12;background:var(--c,var(--tint))}
+  .switch button:not(.on) .sw{color:var(--c)}
+  .lead{margin:0 0 6px;font-size:26px;font-weight:800}
+  .sub{color:var(--faint);margin:0 0 14px;font-size:14px;max-width:760px}
+  .stats{font-family:var(--mono);font-size:12px;color:var(--faint);margin:0 0 26px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .stats b{color:var(--tint)}
+  .stats .pill{border:1px solid var(--line2);border-radius:999px;padding:4px 11px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:0 14px}}
+  .card{position:relative;background:linear-gradient(180deg,var(--panel),#0e1118);
+    border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .card .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .card .hd .n{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:1px}
+  .card .hd .t{font-weight:700;font-size:14.5px}
+  .tag{font-family:var(--mono);font-size:9.5px;color:var(--tint);border:1px solid var(--line2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:10px}
+  .stage canvas{width:100%;max-width:300px;aspect-ratio:1/1;display:block;border-radius:14px}
+  .foot{display:flex;border-top:1px solid var(--line)}
+  .foot div{flex:1;padding:9px 12px;text-align:center;border-right:1px solid var(--line)}
+  .foot div:last-child{border-right:0}
+  .foot .k{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+  .foot .v{font-weight:800;font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .foot .v.tint{color:var(--tint)}
+  .foot .v.sm{font-size:12px;font-weight:700;padding-top:2px}
+  .credit{color:var(--faint);font-size:12px;margin-top:30px;text-align:center;font-family:var(--mono)}
+  .credit b{color:var(--tint)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span><div>BadBoard <small id="agentName">Claude · skills constellation</small></div></div>
+    <div class="switch" id="switch">
+      <button data-a="claude" class="on"><span class="sw"></span>Claude</button>
+      <button data-a="codex"><span class="sw"></span>Codex</button>
+      <button data-a="gemini"><span class="sw"></span>Gemini</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1 class="lead">Skills Constellation Redesigns</h1>
+  <p class="sub">Ten animated directions for the Skills map. Every canvas is live and driven by your real
+    <code>/api/skills</code> payload — same nodes, same co-use links as the app. Switch
+    <b>Claude / Codex / Gemini</b> above and all ten recolor instantly.</p>
+  <div class="stats" id="stats"></div>
+
+  <div class="grid" id="grid"></div>
+  <div class="credit">Live preview · <b id="wired">01 Radial Hub</b> is the direction wired into the real <b>Skills.jsx</b></div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ agents */
+const AGENTS = {
+  claude:{name:'Claude', hue:40,  tint:'#F5B33F', tint2:'#c9852a', glow:'rgba(245,179,63,.55)'},
+  codex: {name:'Codex',  hue:152, tint:'#5EE6A8', tint2:'#2fae7f', glow:'rgba(94,230,168,.55)'},
+  gemini:{name:'Gemini', hue:236, tint:'#8B93FF', tint2:'#5a63d8', glow:'rgba(139,147,255,.55)'},
+};
+
+/* Family colors are derived from the agent hue so the whole map stays on-palette. */
+function palette(agentKey, familyCount){
+  const a = AGENTS[agentKey];
+  const span = Math.min(110, 26 * Math.max(1, familyCount - 1));
+  const fams = [];
+  for (let i = 0; i < Math.max(1, familyCount); i++){
+    const t = familyCount <= 1 ? 0 : i / (familyCount - 1) - 0.5;
+    const h = (a.hue + t * span + 360) % 360;
+    fams.push(`hsl(${h.toFixed(0)} 72% 62%)`);
+  }
+  return { ...a, fams, key: agentKey };
+}
+function alpha(color, al){
+  if (color.startsWith('hsl(')) return color.replace('hsl(', 'hsla(').replace(')', ` / ${al})`);
+  const h = color.replace('#',''); const n = parseInt(h,16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${al})`;
+}
+
+/* ------------------------------------------------------------- skills data */
+const FALLBACK = (() => {
+  const fams = ['superpowers','personal','product-management','codex','frontend-design'];
+  const skills = Array.from({length:26},(_,i)=>({
+    id:`${fams[i%fams.length]}:skill-${i}`, family:fams[i % fams.length],
+    usageCount: 1 + ((i*3)%7), lastUsedAt: Date.now() - i*86400000, caught:true,
+  }));
+  const links = [];
+  for (let i=0;i<40;i++) links.push({source:skills[i%26].id, target:skills[(i*7+3)%26].id, weight:1+(i%4)});
+  return { enabled:true, skills, links };
+})();
+
+let DATA = null;   // {nodes, edges, families}
+
+function shortName(id){ const i = id.indexOf(':'); return i === -1 ? id : id.slice(i+1); }
+
+function shape(payload){
+  const caught = (payload.skills||[]).filter(s=>s.caught !== false).sort((a,b)=>b.usageCount-a.usageCount);
+  const families = Array.from(new Set(caught.map(s=>s.family))).sort();
+  const nodes = caught.map((s,i)=>({
+    id:s.id, label:shortName(s.id), family:s.family, fi:families.indexOf(s.family),
+    usage:s.usageCount, last:s.lastUsedAt || 0, rank:i,
+  }));
+  const idx = new Map(nodes.map((n,i)=>[n.id,i]));
+  const edges = (payload.links||[])
+    .filter(l=>idx.has(l.source) && idx.has(l.target))
+    .map(l=>({a:idx.get(l.source), b:idx.get(l.target), w:l.weight||1}));
+  return { nodes, edges, families };
+}
+
+/* ------------------------------------------------------------------ designs
+   Each design gets init(d, W, H) to seed per-node state and draw(ctx,...) that
+   is called once per frame from one shared rAF loop. */
+const TAU = Math.PI * 2;
+const nodeR = (n, k=1) => (2.2 + Math.sqrt(n.usage) * 1.9) * k;
+
+function ring(ctx, x, y, r, fill, glow){
+  ctx.save();
+  ctx.shadowColor = glow; ctx.shadowBlur = r * 2.6;
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function halo(ctx, x, y, r, color, a=0.16){
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, alpha(color, a)); g.addColorStop(1, alpha(color, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+const DESIGNS = [
+/* ------------------------------------------------------------ 01 RADIAL HUB */
+{
+  id:'radial', name:'Radial Hub', tag:'orbit · pulse', complexity:'simple',
+  init(s, W, H){
+    const rings = []; let i = 0;
+    const nodes = s.d.nodes;
+    while (i < nodes.length){
+      const k = rings.length;
+      const rad = (0.15 + k * 0.125) * Math.min(W, H);
+      const cap = Math.max(5, Math.round(TAU * rad / (Math.min(W,H) * 0.075)));
+      rings.push({ rad, members: nodes.slice(i, i + cap).map((n, j, arr) => ({ n, a: TAU * j / arr.length })),
+                   spin: (k % 2 ? -1 : 1) * (0.055 / (1 + k * 0.9)) });
+      i += cap;
+    }
+    s.rings = rings;
+  },
+  draw(ctx, W, H, t, s, p){
+    const cx = W/2, cy = H/2;
+    s.rings.forEach((r, k) => {
+      ctx.strokeStyle = alpha(p.tint, 0.10); ctx.lineWidth = 1;
+      ctx.setLineDash([2, 7]); ctx.lineDashOffset = -t * 12 * (k%2?-1:1);
+      ctx.beginPath(); ctx.arc(cx, cy, r.rad, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    });
+    const pos = new Map();
+    s.rings.forEach(r => r.members.forEach(m => {
+      const a = m.a + t * r.spin;
+      pos.set(m.n.rank, [cx + Math.cos(a)*r.rad, cy + Math.sin(a)*r.rad]);
+    }));
+    // edges as center-bowed curves
+    for (const e of s.d.edges){
+      const A = pos.get(e.a), B = pos.get(e.b); if (!A || !B) continue;
+      ctx.strokeStyle = alpha(p.tint, 0.06 + Math.min(e.w, 5) * 0.03);
+      ctx.lineWidth = 0.5 + Math.min(e.w, 4) * 0.22;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]);
+      ctx.quadraticCurveTo(cx + (A[0]+B[0]-2*cx)*0.18, cy + (A[1]+B[1]-2*cy)*0.18, B[0], B[1]);
+      ctx.stroke();
+    }
+    for (const n of s.d.nodes){
+      const P = pos.get(n.rank); if (!P) continue;
+      const c = p.fams[n.fi % p.fams.length];
+      const pulse = 1 + Math.sin(t * 1.7 + n.rank) * 0.10;
+      halo(ctx, P[0], P[1], nodeR(n) * 4.2 * pulse, c, 0.20);
+      ring(ctx, P[0], P[1], nodeR(n) * pulse, c, alpha(c, 0.7));
+    }
+    // hub
+    const hp = 1 + Math.sin(t * 1.4) * 0.07;
+    halo(ctx, cx, cy, 34 * hp, p.tint, 0.30);
+    ring(ctx, cx, cy, 7 * hp, p.tint, p.glow);
+  },
+},
+/* -------------------------------------------------------- 02 FORCE-DIRECTED */
+{
+  id:'force', name:'Force-Directed', tag:'physics · springs', complexity:'complex',
+  init(s, W, H){
+    s.p = s.d.nodes.map((n,i)=>({ n,
+      x: W/2 + Math.cos(i*2.4)* (W*0.28) * (0.4+((i*37)%50)/100),
+      y: H/2 + Math.sin(i*2.4)* (H*0.28) * (0.4+((i*17)%50)/100), vx:0, vy:0 }));
+  },
+  draw(ctx, W, H, t, s, p){
+    const P = s.p, cx = W/2, cy = H/2;
+    for (let i=0;i<P.length;i++){
+      let fx = (cx - P[i].x) * 0.0016, fy = (cy - P[i].y) * 0.0016;
+      for (let j=0;j<P.length;j++){
+        if (i===j) continue;
+        const dx = P[i].x-P[j].x, dy = P[i].y-P[j].y;
+        const d2 = Math.max(36, dx*dx+dy*dy);
+        const f = 260 / d2; fx += dx*f/Math.sqrt(d2); fy += dy*f/Math.sqrt(d2);
+      }
+      P[i].fx = fx; P[i].fy = fy;
+    }
+    for (const e of s.d.edges){
+      const A = P[e.a], B = P[e.b]; if (!A||!B) continue;
+      const dx = B.x-A.x, dy = B.y-A.y, d = Math.hypot(dx,dy)||1;
+      const rest = W * 0.17, k = 0.0022 * Math.min(e.w,4);
+      const f = (d - rest) * k;
+      A.fx += dx/d*f; A.fy += dy/d*f; B.fx -= dx/d*f; B.fy -= dy/d*f;
+    }
+    for (let i=0;i<P.length;i++){
+      const b = P[i];
+      b.vx = (b.vx + b.fx + Math.sin(t*0.9 + i)*0.006) * 0.90;
+      b.vy = (b.vy + b.fy + Math.cos(t*0.8 + i*1.3)*0.006) * 0.90;
+      b.x = Math.max(12, Math.min(W-12, b.x + b.vx));
+      b.y = Math.max(12, Math.min(H-12, b.y + b.vy));
+    }
+    for (const e of s.d.edges){
+      const A = P[e.a], B = P[e.b]; if (!A||!B) continue;
+      ctx.strokeStyle = alpha(p.tint, 0.08 + Math.min(e.w,5)*0.035);
+      ctx.lineWidth = 0.5 + Math.min(e.w,4)*0.3;
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+    }
+    for (const b of P){
+      const c = p.fams[b.n.fi % p.fams.length];
+      halo(ctx, b.x, b.y, nodeR(b.n)*3.6, c, 0.22);
+      ring(ctx, b.x, b.y, nodeR(b.n), c, alpha(c,0.7));
+    }
+  },
+},
+/* ---------------------------------------------------------- 03 LAYERED LANES */
+{
+  id:'lanes', name:'Layered Lanes', tag:'lane drift · sweep', complexity:'medium',
+  init(s, W, H){
+    s.lane = {};
+    s.d.families.forEach((f,i)=>{ s.lane[f] = (i + 1) / (s.d.families.length + 1); });
+    s.off = s.d.nodes.map((n,i)=>({ n, ph: (i*0.37)%1, sp: 0.012 + (n.usage%4)*0.004 }));
+  },
+  draw(ctx, W, H, t, s, p){
+    s.d.families.forEach((f,i)=>{
+      const y = s.lane[f]*H;
+      ctx.strokeStyle = alpha(p.fams[i % p.fams.length], 0.13); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(10, y); ctx.lineTo(W-10, y); ctx.stroke();
+    });
+    const pos = new Map();
+    for (const o of s.off){
+      const x = 14 + (((o.ph + t*o.sp) % 1) * (W - 28));
+      const y = s.lane[o.n.family]*H + Math.sin(t*1.1 + o.n.rank)*3.4;
+      pos.set(o.n.rank, [x,y]);
+    }
+    const sweep = ((t*0.16) % 1) * W;
+    for (const e of s.d.edges){
+      const A = pos.get(e.a), B = pos.get(e.b); if (!A||!B) continue;
+      const mid = (A[0]+B[0])/2;
+      const near = 1 - Math.min(1, Math.abs(mid - sweep)/(W*0.32));
+      ctx.strokeStyle = alpha(p.tint, 0.05 + near*0.35);
+      ctx.lineWidth = 0.5 + near*1.2;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]);
+      ctx.bezierCurveTo(A[0], (A[1]+B[1])/2, B[0], (A[1]+B[1])/2, B[0],B[1]); ctx.stroke();
+    }
+    ctx.fillStyle = alpha(p.tint, 0.05); ctx.fillRect(sweep-1.5, 0, 3, H);
+    for (const o of s.off){
+      const P = pos.get(o.n.rank); const c = p.fams[o.n.fi % p.fams.length];
+      halo(ctx, P[0], P[1], nodeR(o.n)*3.2, c, 0.20);
+      ring(ctx, P[0], P[1], nodeR(o.n), c, alpha(c,0.7));
+    }
+  },
+},
+/* --------------------------------------------------------- 04 PARTICLE NEBULA */
+{
+  id:'nebula', name:'Particle Nebula', tag:'drift · energy flow', complexity:'complex',
+  init(s, W, H){
+    s.p = s.d.nodes.map((n,i)=>({ n, bx: W/2 + Math.cos(i*2.399)*Math.sqrt(i/ s.d.nodes.length)*W*0.36,
+      by: H/2 + Math.sin(i*2.399)*Math.sqrt(i/ s.d.nodes.length)*H*0.36, ph:i*0.61 }));
+    s.dust = Array.from({length:70},(_,i)=>({ a:(i*0.9)%TAU, r:20+((i*29)%110), s:0.05+((i%7)*0.02), z:((i*13)%100)/100 }));
+  },
+  draw(ctx, W, H, t, s, p){
+    ctx.globalCompositeOperation = 'lighter';
+    const cx=W/2, cy=H/2;
+    for (const d of s.dust){
+      const a = d.a + t*d.s*0.25;
+      ctx.fillStyle = alpha(p.tint, 0.05 + d.z*0.14);
+      ctx.beginPath(); ctx.arc(cx+Math.cos(a)*d.r, cy+Math.sin(a)*d.r*0.82, 0.7+d.z*1.4, 0, TAU); ctx.fill();
+    }
+    const pos = new Map();
+    for (const b of s.p){
+      const x = b.bx + Math.sin(t*0.55 + b.ph)*7, y = b.by + Math.cos(t*0.47 + b.ph*1.4)*7;
+      pos.set(b.n.rank, [x,y]);
+    }
+    for (const e of s.d.edges){
+      const A = pos.get(e.a), B = pos.get(e.b); if (!A||!B) continue;
+      ctx.strokeStyle = alpha(p.tint, 0.05); ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+      const k = ((t*0.28 + e.a*0.11) % 1);
+      const px = A[0]+(B[0]-A[0])*k, py = A[1]+(B[1]-A[1])*k;
+      ctx.fillStyle = alpha(p.tint, 0.8);
+      ctx.beginPath(); ctx.arc(px,py,1.1+Math.min(e.w,4)*0.22,0,TAU); ctx.fill();
+    }
+    for (const b of s.p){
+      const P = pos.get(b.n.rank), c = p.fams[b.n.fi % p.fams.length];
+      const pl = 1 + Math.sin(t*1.5 + b.ph)*0.12;
+      halo(ctx, P[0],P[1], nodeR(b.n)*5.5*pl, c, 0.30);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(P[0],P[1], nodeR(b.n)*0.72*pl, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  },
+},
+/* ----------------------------------------------------------- 05 TREE HIERARCHY */
+{
+  id:'tree', name:'Tree Hierarchy', tag:'branch sway', complexity:'medium',
+  init(s, W, H){
+    const F = s.d.families;
+    s.fam = F.map((f,i)=>({ f, x: W*(i+1)/(F.length+1), y: H*0.42,
+      kids: s.d.nodes.filter(n=>n.family===f) }));
+    s.fam.forEach(fa=>{ fa.kids.forEach((k,j)=>{ k._j = j; k._n = fa.kids.length; }); });
+  },
+  draw(ctx, W, H, t, s, p){
+    const rx = W/2, ry = 22, pos = new Map();
+    s.fam.forEach((fa,i)=>{
+      const sway = Math.sin(t*0.7 + i)*4;
+      const fx = fa.x + sway, fy = fa.y;
+      const c = p.fams[i % p.fams.length];
+      ctx.strokeStyle = alpha(c, 0.35); ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.bezierCurveTo(rx, (ry+fy)/2, fx, (ry+fy)/2, fx, fy); ctx.stroke();
+      const span = Math.min(W/(s.fam.length+1)*0.9, 44);
+      fa.kids.forEach(k=>{
+        const kx = fx + (fa.kids.length<=1 ? 0 : (k._j/(k._n-1)-0.5)*span) + Math.sin(t*0.9 + k.rank)*2.4;
+        const ky = fy + 30 + (k._j % 3) * 20;
+        pos.set(k.rank, [kx,ky]);
+        ctx.strokeStyle = alpha(c, 0.22); ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(fx,fy); ctx.bezierCurveTo(fx,(fy+ky)/2,kx,(fy+ky)/2,kx,ky); ctx.stroke();
+      });
+      halo(ctx, fx, fy, 16, c, 0.28); ring(ctx, fx, fy, 4.2, c, alpha(c,0.7));
+    });
+    for (const e of s.d.edges){
+      const A = pos.get(e.a), B = pos.get(e.b); if (!A||!B) continue;
+      ctx.strokeStyle = alpha(p.tint, 0.09); ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]);
+      ctx.quadraticCurveTo((A[0]+B[0])/2, Math.max(A[1],B[1])+22, B[0],B[1]); ctx.stroke();
+    }
+    for (const n of s.d.nodes){
+      const P = pos.get(n.rank); if (!P) continue;
+      const c = p.fams[n.fi % p.fams.length];
+      const g = 1 + Math.sin(t*1.6 + n.rank*0.7)*0.14;
+      halo(ctx,P[0],P[1], nodeR(n)*3.2*g, c, 0.20);
+      ring(ctx,P[0],P[1], nodeR(n)*0.9*g, c, alpha(c,0.7));
+    }
+    halo(ctx, rx, ry, 26, p.tint, 0.28); ring(ctx, rx, ry, 6, p.tint, p.glow);
+  },
+},
+/* ---------------------------------------------------------------- 06 SUNBURST */
+{
+  id:'sunburst', name:'Sunburst', tag:'rotating rings', complexity:'medium',
+  init(s){
+    const total = s.d.nodes.length || 1; let acc = 0;
+    s.arcs = s.d.families.map((f,i)=>{
+      const kids = s.d.nodes.filter(n=>n.family===f);
+      const a0 = acc/total*TAU; acc += kids.length; const a1 = acc/total*TAU;
+      let ka = a0;
+      const k = kids.map(n=>{ const w = (a1-a0)/kids.length; const seg = [ka, ka+w]; ka += w; return { n, seg }; });
+      return { f, i, a0, a1, k };
+    });
+  },
+  draw(ctx, W, H, t, s, p){
+    const cx=W/2, cy=H/2, R1=Math.min(W,H)*0.20, R2=Math.min(W,H)*0.30, R3=Math.min(W,H)*0.44;
+    const rot = t*0.09, pos = new Map();
+    for (const a of s.arcs){
+      const c = p.fams[a.i % p.fams.length];
+      ctx.fillStyle = alpha(c, 0.30);
+      ctx.beginPath(); ctx.arc(cx,cy,R2,a.a0+rot,a.a1+rot); ctx.arc(cx,cy,R1,a.a1+rot,a.a0+rot,true); ctx.closePath(); ctx.fill();
+      for (const kk of a.k){
+        const pulse = 0.55 + 0.45*Math.abs(Math.sin(t*1.2 + kk.n.rank*0.5));
+        ctx.fillStyle = alpha(c, 0.25 + pulse*0.5);
+        const outer = R2 + 4 + (R3-R2-4) * Math.min(1, kk.n.usage/7);
+        ctx.beginPath(); ctx.arc(cx,cy,outer,kk.seg[0]+rot+0.006,kk.seg[1]+rot-0.006);
+        ctx.arc(cx,cy,R2+3,kk.seg[1]+rot-0.006,kk.seg[0]+rot+0.006,true); ctx.closePath(); ctx.fill();
+        const mid = (kk.seg[0]+kk.seg[1])/2 + rot;
+        pos.set(kk.n.rank, [cx+Math.cos(mid)*R1*0.94, cy+Math.sin(mid)*R1*0.94]);
+      }
+    }
+    for (const e of s.d.edges){
+      const A = pos.get(e.a), B = pos.get(e.b); if (!A||!B) continue;
+      ctx.strokeStyle = alpha(p.tint, 0.07 + Math.min(e.w,5)*0.03); ctx.lineWidth = 0.5+Math.min(e.w,4)*0.2;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.quadraticCurveTo(cx,cy,B[0],B[1]); ctx.stroke();
+    }
+    halo(ctx,cx,cy,R1*0.9,p.tint,0.30);
+    ring(ctx,cx,cy,6+Math.sin(t*1.5)*0.7,p.tint,p.glow);
+  },
+},
+/* ------------------------------------------------------------ 07 NETWORK KNOT */
+{
+  id:'knot', name:'Network Knot', tag:'string tug', complexity:'complex',
+  init(s, W, H){
+    s.p = s.d.nodes.map((n,i)=>({ n, x: W/2+Math.cos(i*1.7)*W*0.2, y: H/2+Math.sin(i*1.7)*H*0.2, vx:0, vy:0 }));
+  },
+  draw(ctx, W, H, t, s, p){
+    const P = s.p, cx=W/2, cy=H/2;
+    for (let i=0;i<P.length;i++){
+      P[i].fx = (cx-P[i].x)*0.006 + Math.sin(t*1.3+i)*0.02;
+      P[i].fy = (cy-P[i].y)*0.006 + Math.cos(t*1.1+i*1.7)*0.02;
+      for (let j=0;j<P.length;j++){
+        if(i===j) continue;
+        const dx=P[i].x-P[j].x, dy=P[i].y-P[j].y, d2=Math.max(30,dx*dx+dy*dy), d=Math.sqrt(d2);
+        const f = 150/d2; P[i].fx += dx/d*f; P[i].fy += dy/d*f;
+      }
+    }
+    for (const e of s.d.edges){
+      const A=P[e.a], B=P[e.b]; if(!A||!B) continue;
+      const dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy)||1;
+      const rest = W*0.10 + Math.sin(t*1.6+e.a)*4;
+      const f=(d-rest)*0.006*Math.min(e.w,3);
+      A.fx+=dx/d*f; A.fy+=dy/d*f; B.fx-=dx/d*f; B.fy-=dy/d*f;
+    }
+    for (const b of P){
+      b.vx=(b.vx+b.fx)*0.88; b.vy=(b.vy+b.fy)*0.88;
+      b.x=Math.max(10,Math.min(W-10,b.x+b.vx)); b.y=Math.max(10,Math.min(H-10,b.y+b.vy));
+    }
+    for (const e of s.d.edges){
+      const A=P[e.a], B=P[e.b]; if(!A||!B) continue;
+      const mx=(A.x+B.x)/2, my=(A.y+B.y)/2;
+      const nx=-(B.y-A.y), ny=(B.x-A.x), nl=Math.hypot(nx,ny)||1;
+      const bow = Math.sin(t*2 + e.a*0.9)*7;
+      ctx.strokeStyle = alpha(p.tint, 0.10+Math.min(e.w,5)*0.05); ctx.lineWidth=0.6+Math.min(e.w,4)*0.25;
+      ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.quadraticCurveTo(mx+nx/nl*bow, my+ny/nl*bow, B.x,B.y); ctx.stroke();
+    }
+    for (const b of P){
+      const c = p.fams[b.n.fi % p.fams.length];
+      halo(ctx,b.x,b.y,nodeR(b.n)*3.2,c,0.22); ring(ctx,b.x,b.y,nodeR(b.n)*0.95,c,alpha(c,0.7));
+    }
+  },
+},
+/* ---------------------------------------------------------- 08 TIMELINE CHAIN */
+{
+  id:'timeline', name:'Timeline Chain', tag:'playhead sweep', complexity:'simple',
+  init(s, W, H){
+    const byT = [...s.d.nodes].sort((a,b)=>a.last-b.last);
+    s.seq = byT.map((n,i)=>({ n, x: 18 + (byT.length<=1?0.5:i/(byT.length-1))*(W-36) }));
+  },
+  draw(ctx, W, H, t, s, p){
+    const pos = new Map();
+    for (const q of s.seq){
+      const y = H/2 + Math.sin(q.x*0.045 + t*0.6)*H*0.20;
+      pos.set(q.n.rank, [q.x, y]);
+    }
+    ctx.strokeStyle = alpha(p.tint, 0.16); ctx.lineWidth = 1;
+    ctx.beginPath();
+    s.seq.forEach((q,i)=>{ const P=pos.get(q.n.rank); i? ctx.lineTo(P[0],P[1]) : ctx.moveTo(P[0],P[1]); });
+    ctx.stroke();
+    const head = 18 + ((t*0.13)%1)*(W-36);
+    for (const e of s.d.edges){
+      const A=pos.get(e.a), B=pos.get(e.b); if(!A||!B) continue;
+      const mid=(A[0]+B[0])/2;
+      const near = 1 - Math.min(1, Math.abs(mid-head)/(W*0.3));
+      ctx.strokeStyle = alpha(p.tint, 0.04+near*0.30); ctx.lineWidth = 0.5+near*1.1;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]);
+      ctx.quadraticCurveTo(mid, Math.min(A[1],B[1])-26-near*10, B[0],B[1]); ctx.stroke();
+    }
+    const g = ctx.createLinearGradient(head-30,0,head+8,0);
+    g.addColorStop(0, alpha(p.tint,0)); g.addColorStop(1, alpha(p.tint,0.16));
+    ctx.fillStyle = g; ctx.fillRect(head-30,0,38,H);
+    ctx.strokeStyle = alpha(p.tint,0.6); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(head,6); ctx.lineTo(head,H-6); ctx.stroke();
+    for (const q of s.seq){
+      const P = pos.get(q.n.rank), c = p.fams[q.n.fi % p.fams.length];
+      const lit = 1 - Math.min(1, Math.abs(P[0]-head)/34);
+      halo(ctx,P[0],P[1],nodeR(q.n)*(3+lit*3),c,0.18+lit*0.3);
+      ring(ctx,P[0],P[1],nodeR(q.n)*(0.9+lit*0.35),c,alpha(c,0.7));
+    }
+  },
+},
+/* ------------------------------------------------------------ 09 SPIRAL GALAXY */
+{
+  id:'spiral', name:'Spiral Galaxy', tag:'differential spin', complexity:'medium',
+  init(s, W, H){
+    const N = s.d.nodes.length || 1;
+    s.arm = s.d.nodes.map((n,i)=>{
+      const k = i/N;
+      return { n, r: (0.10 + k*0.36) * Math.min(W,H), a: k*TAU*2.1 + (i%2)*Math.PI };
+    });
+    s.dust = Array.from({length:110},(_,i)=>{
+      const k = ((i*37)%100)/100;
+      return { r:(0.08+k*0.42)*Math.min(W,H), a:k*TAU*2.1 + ((i%2)*Math.PI) + (((i*13)%40)-20)/90, z:((i*7)%100)/100 };
+    });
+  },
+  draw(ctx, W, H, t, s, p){
+    const cx=W/2, cy=H/2;
+    const spin = r => t * (0.42 / (1 + r*0.055));
+    ctx.globalCompositeOperation='lighter';
+    for (const d of s.dust){
+      const a = d.a + spin(d.r);
+      ctx.fillStyle = alpha(p.tint, 0.05+d.z*0.12);
+      ctx.beginPath(); ctx.arc(cx+Math.cos(a)*d.r, cy+Math.sin(a)*d.r, 0.6+d.z, 0, TAU); ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+    const pos=new Map();
+    for (const q of s.arm){ const a=q.a+spin(q.r); pos.set(q.n.rank,[cx+Math.cos(a)*q.r, cy+Math.sin(a)*q.r]); }
+    for (const e of s.d.edges){
+      const A=pos.get(e.a),B=pos.get(e.b); if(!A||!B) continue;
+      ctx.strokeStyle=alpha(p.tint,0.06+Math.min(e.w,5)*0.028); ctx.lineWidth=0.5;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]);
+      ctx.quadraticCurveTo(cx+(A[0]+B[0]-2*cx)*0.30, cy+(A[1]+B[1]-2*cy)*0.30, B[0],B[1]); ctx.stroke();
+    }
+    for (const n of s.d.nodes){
+      const P=pos.get(n.rank); if(!P) continue;
+      const c=p.fams[n.fi % p.fams.length];
+      halo(ctx,P[0],P[1],nodeR(n)*3.8,c,0.22); ring(ctx,P[0],P[1],nodeR(n)*0.95,c,alpha(c,0.7));
+    }
+    halo(ctx,cx,cy,Math.min(W,H)*0.13,p.tint,0.34);
+    ring(ctx,cx,cy,5+Math.sin(t*1.3)*0.6,p.tint,p.glow);
+  },
+},
+/* ------------------------------------------------------------ 10 FLOWING STREAM */
+{
+  id:'stream', name:'Flowing Stream', tag:'current · wrap', complexity:'medium',
+  init(s, W, H){
+    s.f = s.d.nodes.map((n,i)=>({ n, ph:(i/s.d.nodes.length + ((i*13)%17)/170)%1,
+      sp: 0.020 + (n.usage%3)*0.006, band: ((i%5)-2)*0.10 }));
+  },
+  draw(ctx, W, H, t, s, p){
+    const yOf = (x, band) => H/2 + Math.sin(x*0.028 + t*0.8)*H*0.16 + band*H;
+    for (let b=-2;b<=2;b++){
+      ctx.strokeStyle = alpha(p.tint, 0.06); ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x=0;x<=W;x+=6){ const y=yOf(x, b*0.10); x? ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      ctx.stroke();
+    }
+    const pos=new Map();
+    for (const q of s.f){
+      const x = ((q.ph + t*q.sp) % 1) * W;
+      pos.set(q.n.rank, [x, yOf(x, q.band)]);
+    }
+    for (const e of s.d.edges){
+      const A=pos.get(e.a),B=pos.get(e.b); if(!A||!B) continue;
+      if (Math.abs(A[0]-B[0]) > W*0.55) continue;   // don't draw across the wrap seam
+      ctx.strokeStyle=alpha(p.tint,0.06+Math.min(e.w,5)*0.03); ctx.lineWidth=0.5+Math.min(e.w,4)*0.2;
+      ctx.setLineDash([3,4]); ctx.lineDashOffset = -t*22;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]);
+      ctx.bezierCurveTo((A[0]+B[0])/2,A[1],(A[0]+B[0])/2,B[1],B[0],B[1]); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const q of s.f){
+      const P=pos.get(q.n.rank), c=p.fams[q.n.fi % p.fams.length];
+      // fade in/out at the seam so wrapping never pops
+      const fade = Math.min(1, Math.min(P[0], W-P[0])/22);
+      ctx.globalAlpha = Math.max(0, fade);
+      halo(ctx,P[0],P[1],nodeR(q.n)*3.4,c,0.22); ring(ctx,P[0],P[1],nodeR(q.n)*0.95,c,alpha(c,0.7));
+      ctx.globalAlpha = 1;
+    }
+  },
+},
+];
+
+/* -------------------------------------------------------------- render loop */
+const CARDS = [];
+let PAL = palette('claude', 1);
+
+function fit(cv){
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect();
+  const w = Math.max(120, Math.round(r.width)), h = Math.max(120, Math.round(r.height || r.width));
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return { ctx, W:w, H:h };
+}
+
+function buildCards(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = DESIGNS.map((d,i)=>`
+    <div class="card">
+      <div class="hd"><div><span class="n">${String(i+1).padStart(2,'0')}</span> &nbsp;<span class="t">${d.name}</span></div>
+        <span class="tag">${d.tag}</span></div>
+      <div class="stage"><canvas data-i="${i}"></canvas></div>
+      <div class="foot">
+        <div><div class="k">Skills</div><div class="v">${DATA.nodes.length}</div></div>
+        <div><div class="k">Links</div><div class="v tint">${DATA.edges.length}</div></div>
+        <div><div class="k">Complexity</div><div class="v sm">${d.complexity}</div></div>
+      </div>
+    </div>`).join('');
+  CARDS.length = 0;
+  grid.querySelectorAll('canvas').forEach(cv=>{
+    const d = DESIGNS[+cv.dataset.i];
+    const g = fit(cv);
+    const s = { d: DATA };
+    d.init(s, g.W, g.H);
+    CARDS.push({ cv, d, s, ...g });
+  });
+}
+
+function relayout(){
+  for (const c of CARDS){
+    const g = fit(c.cv);
+    c.ctx = g.ctx; c.W = g.W; c.H = g.H;
+    c.s = { d: DATA }; c.d.init(c.s, g.W, g.H);
+  }
+}
+
+let t0 = performance.now();
+function frame(now){
+  const t = (now - t0)/1000;
+  for (const c of CARDS){
+    c.ctx.clearRect(0,0,c.W,c.H);
+    try { c.d.draw(c.ctx, c.W, c.H, t, c.s, PAL); }
+    catch (err) { /* one bad design must never kill the loop */ }
+  }
+  requestAnimationFrame(frame);
+}
+
+function applyAgent(key){
+  PAL = palette(key, DATA.families.length);
+  const a = AGENTS[key];
+  const root = document.documentElement.style;
+  root.setProperty('--tint', a.tint); root.setProperty('--tint2', a.tint2); root.setProperty('--glow', a.glow);
+  document.getElementById('agentName').textContent = `${a.name} · skills constellation`;
+}
+
+async function boot(){
+  let payload = FALLBACK, live = false;
+  try {
+    const r = await fetch('/api/skills');
+    if (r.ok){
+      const j = await r.json();
+      if (j.enabled !== false && (j.skills||[]).some(s=>s.caught)) { payload = j; live = true; }
+    }
+  } catch (e) { /* offline preview → fallback data */ }
+
+  DATA = shape(payload);
+  document.getElementById('stats').innerHTML =
+    `<span class="pill"><b>${DATA.nodes.length}</b> skills</span>
+     <span class="pill"><b>${DATA.edges.length}</b> links</span>
+     <span class="pill"><b>${DATA.families.length}</b> families</span>
+     <span class="pill">${live ? 'live /api/skills' : 'sample data (API offline)'}</span>`;
+
+  applyAgent('claude');
+  buildCards();
+  requestAnimationFrame(frame);
+}
+
+document.getElementById('switch').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('.switch button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  applyAgent(b.dataset.a);      // recolor only — the loop keeps running, no flicker
+});
+
+let rt;
+window.addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(relayout, 140); });
+
+boot();
+</script>
+</body>
+</html>
