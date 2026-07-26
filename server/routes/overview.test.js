@@ -48,6 +48,27 @@ test('GET /api/overview returns level, tokens, cost and model share', async () =
   expect(Array.isArray(res.body.achievements)).toBe(true);
 });
 
+test('GET /api/overview reflects the active agent (Claude by default)', async () => {
+  const res = await request(app).get('/api/overview');
+  expect(res.body.agent).toBe('claude');
+});
+
+test('switching agent to codex makes overview report codex + zeroes Claude-only stats', async () => {
+  await request(app).post('/api/config').send({ agent: 'codex' });
+  try {
+    const res = await request(app).get('/api/overview');
+    expect(res.body.agent).toBe('codex');
+    // Codex has skills:false / projects:false — these must not borrow Claude's
+    // data, but must keep the object shape the frontend reads (else UI shows NaN).
+    expect(res.body.ideas).toEqual({ plans: 0, specs: 0, total: 0 });
+    expect(res.body.automations).toEqual({ hooks: 0, tasks: 0, total: 0 });
+    // topModel, if any sessions exist, is codex — never a claude model.
+    if (res.body.topModel) expect(res.body.topModel.id).not.toMatch(/claude/);
+  } finally {
+    await request(app).post('/api/config').send({ agent: 'claude' });
+  }
+});
+
 test('GET /api/overview short-circuits when the insights feature is off', async () => {
   await request(app).post('/api/config').send({ features: { insights: false } });
   try {
