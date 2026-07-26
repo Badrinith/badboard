@@ -41,6 +41,10 @@ export function fetchOverview() {
   return getJson(`${BASE}/overview`);
 }
 
+export function fetchOpenAIUsage() {
+  return getJson(`${BASE}/usage/openai`);
+}
+
 export async function saveBoardOverride(body) {
   const res = await fetch(`${BASE}/board/override`, {
     method: 'POST',

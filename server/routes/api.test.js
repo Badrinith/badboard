@@ -13,13 +13,20 @@ beforeAll(() => {
     path.join(projectDir, 'sess-1.jsonl'),
     [
       '{"type":"user","timestamp":"2026-07-01T10:00:00.000Z","sessionId":"sess-1","cwd":"/Users/test/proj"}',
-      '{"type":"assistant","timestamp":"2026-07-01T10:00:05.000Z","sessionId":"sess-1","cwd":"/Users/test/proj","message":{"usage":{"input_tokens":10,"output_tokens":10,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}',
+      '{"type":"assistant","timestamp":"2026-07-01T10:00:05.000Z","sessionId":"sess-1","cwd":"/Users/test/proj","message":{"usage":{"input_tokens":10,"output_tokens":10,"cache_creation_input_tokens":0,"cache_read_input_tokens":0},"content":[{"type":"tool_use","name":"Skill","input":{"skill":"alpha-skill"}},{"type":"tool_use","name":"Skill","input":{"skill":"beta-skill"}}]}}',
     ].join('\n')
   );
 
   fs.writeFileSync(
     path.join(claudeHome, '..', 'claude.json'),
-    JSON.stringify({ skillUsage: { 'my-skill': { usageCount: 2, lastUsedAt: 1 } }, pluginUsage: {} })
+    JSON.stringify({
+      skillUsage: {
+        'my-skill': { usageCount: 2, lastUsedAt: 1 },
+        'alpha-skill': { usageCount: 1, lastUsedAt: 2 },
+        'beta-skill': { usageCount: 1, lastUsedAt: 3 },
+      },
+      pluginUsage: {},
+    })
   );
 
   fs.mkdirSync(path.join(claudeHome, 'plugins'), { recursive: true });
@@ -59,6 +66,22 @@ test('GET /api/skills returns enriched skill and plugin catalogs', async () => {
   expect(skill.family).toBe('personal');
   expect(Array.isArray(skill.usedIn)).toBe(true);
   expect(Array.isArray(res.body.links)).toBe(true);
+  expect(res.body.links).toEqual([{ source: 'alpha-skill', target: 'beta-skill', weight: 1 }]);
+});
+
+// Regression guard: skill invocations only exist in Claude's session logs, so an
+// active agent that records none (codex, gemini) must not empty the constellation.
+// Reverting getSkillSessions() to getActiveSessions() would fail this.
+test('GET /api/skills still returns links when the active agent records no skills', async () => {
+  await request(app).post('/api/config').send({ agent: 'codex' });
+  try {
+    const res = await request(app).get('/api/skills');
+    expect(res.status).toBe(200);
+    expect(res.body.links.length).toBeGreaterThan(0);
+    expect(res.body.links[0]).toEqual({ source: 'alpha-skill', target: 'beta-skill', weight: 1 });
+  } finally {
+    await request(app).post('/api/config').send({ agent: 'claude' });
+  }
 });
 
 test('GET /api/skills returns an empty payload when the feature is off', async () => {
