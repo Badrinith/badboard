@@ -128,14 +128,25 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .tile .v small{font-size:14px;color:var(--dim);font-weight:600}
 .tile .sub{font-size:12px;color:var(--dim);margin-top:auto}
 /* agent hero — live particle field. --hero-tint is set inline per active agent
-   so the whole tile (glow, monogram, tinted stat) recolours in one hop. */
+   so the whole tile (glow, monogram, tinted stat) recolours in one hop.
+   Registered as a <color> so it always resolves to a concrete rgb() the canvas
+   can use as a fillStyle; inherits:true is load-bearing, the monogram and stats
+   read it from their parent tile.
+   Deliberately NOT transitioned. A transition on a registered custom property
+   whose value is a var() reference (Claude's tint is var(--amber)) has no
+   interpolable endpoint, so the value freezes at the previous agent's colour
+   permanently — the hero stops recolouring at all. The gradient could not have
+   been eased anyway; gradients are not interpolable. Only the monogram and the
+   tinted stat ease, via plain `color` transitions below. */
+@property --hero-tint{syntax:'<color>';inherits:true;initial-value:#F5B33F}
 .tile.hero{grid-column:span 5;grid-row:span 4;display:flex;flex-direction:column;--hero-tint:var(--amber);
   background:radial-gradient(120% 100% at 100% 0,color-mix(in srgb,var(--hero-tint) 14%,transparent),transparent 55%),linear-gradient(165deg,var(--elev),var(--panel));
-  transition:background .45s var(--e),transform .5s var(--e),border-color .3s,box-shadow .5s}
+  transition:transform .5s var(--e),border-color .3s,box-shadow .5s}
 .herostage{position:relative;flex:1;min-height:190px;display:grid;place-items:center}
 .herofield{position:absolute;inset:0;width:100%;height:100%}
 .heromono{position:relative;z-index:2;font-size:44px;font-weight:900;line-height:1;letter-spacing:-.03em;
-  color:var(--hero-tint);text-shadow:0 0 28px color-mix(in srgb,var(--hero-tint) 45%,transparent);transition:color .35s var(--e)}
+  color:var(--hero-tint);text-shadow:0 0 28px color-mix(in srgb,var(--hero-tint) 45%,transparent);
+  transition:color .35s var(--e),text-shadow .35s var(--e)}
 .herostats{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .herostats .k{margin-bottom:3px}
 .herostats .sv{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
@@ -172,8 +183,15 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 @keyframes shimmer{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
 /* bento reflow — the 12-col grid is unreadable below ~900px */
 @media (max-width:900px){
-  .bento{grid-template-columns:repeat(6,1fr)}
+  /* Rows must be content-sized here, not pinned to 104px: the tiles below drop
+     their multi-row spans, and a fixed 104px row would clip the hero's stats
+     (tiles are overflow:hidden). minmax keeps short tiles on the 104px rhythm
+     while letting the hero grow. */
+  .bento{grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(104px,auto)}
   .tile.hero,.ach,.tile.wide2,.tile.wide3,.tile.wide7{grid-column:span 6}
+  /* Everything is one column here, so the row spans that align the hero with
+     achievements on desktop only produce dead space. */
+  .tile.hero,.ach{grid-row:auto}
   .achstrip{flex-wrap:wrap}
 }
 @media (max-width:600px){

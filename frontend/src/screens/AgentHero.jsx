@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useMotionLevel } from '../motion/MotionProvider';
 
-// Per-agent identity for the hero. Tints mirror --claude/--codex/--gemini in
-// atlas.css; they are duplicated here because the canvas needs a concrete
-// colour string (a CSS var name is not a valid fillStyle).
+// Per-agent identity for the hero. `tint` is a CSS value, not a literal colour:
+// Claude rides --amber so a custom accent picked in Settings still tints the
+// hero (App.applyAccent writes --amber on the root). Codex/Gemini have no
+// user-facing accent, so they carry their brand colour directly.
 export const AGENT_META = {
-  claude: { name: 'Claude', org: 'Anthropic', mono: 'C', tint: '#F5B33F' },
+  claude: { name: 'Claude', org: 'Anthropic', mono: 'C', tint: 'var(--amber)' },
   codex: { name: 'Codex', org: 'OpenAI', mono: '{}', tint: '#5EE6A8' },
   gemini: { name: 'Gemini', org: 'Google', mono: 'G', tint: '#8B93FF' },
 };
@@ -15,65 +16,85 @@ export function agentMeta(id) {
 }
 
 const PARTICLES = 90;
+const TWO_PI = Math.PI * 2;
+
+/** Seed the field. `r` is a fraction of the canvas, `s` is radians/second. */
+export function seedParticles(n = PARTICLES, rand = Math.random) {
+  return Array.from({ length: n }, () => ({
+    a: rand() * TWO_PI,
+    r: 0.16 + rand() * 0.34,
+    s: 0.25 + rand() * 0.75,
+    z: rand(),
+  }));
+}
+
+/**
+ * Advance every particle along its orbit. Pure and time-based, so the field
+ * runs at the same visual speed on a 60 Hz and a 120 Hz display. Mutates in
+ * place (called once per frame) and returns the same array for convenience.
+ */
+export function stepParticles(ps, dt) {
+  for (const p of ps) {
+    p.a = (p.a + p.s * dt) % TWO_PI;
+  }
+  return ps;
+}
+
+/** Screen-space position of a particle on an ellipse (y squashed to 0.6). */
+export function particlePoint(p, w, h) {
+  const rr = p.r * Math.min(w, h);
+  return { x: w / 2 + Math.cos(p.a) * rr, y: h / 2 + Math.sin(p.a) * rr * 0.6 };
+}
 
 /**
  * Particle Field (#09 from the agent-hero explorations).
  *
  * 90 particles ride concentric elliptical orbits around the centre. The tint is
- * held in a ref rather than an effect dependency, so switching agents recolours
- * the swarm on the very next frame without tearing down the animation loop or
- * reseeding particle positions.
+ * read from a ref rather than an effect dependency, so switching agents (or
+ * changing the accent) recolours the swarm on the very next frame without
+ * tearing down the animation loop or reseeding particle positions.
  */
-function ParticleField({ tint, animate }) {
+function ParticleField({ tintRef, animate }) {
   const cvRef = useRef(null);
-  const tintRef = useRef(tint);
-  tintRef.current = tint;
 
   useEffect(() => {
     const cv = cvRef.current;
     if (!cv || typeof cv.getContext !== 'function') return undefined;
     const ctx = cv.getContext('2d');
-    if (!ctx) return undefined; // jsdom / canvas-less environments
+    if (!ctx) return undefined; // canvas-less environments
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let W = 200;
     let H = 200;
+    const ps = seedParticles();
+
+    function draw(dt) {
+      stepParticles(ps, dt);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = tintRef.current;
+      for (const p of ps) {
+        const { x, y } = particlePoint(p, W, H);
+        ctx.globalAlpha = 0.3 + p.z * 0.6;
+        ctx.beginPath();
+        ctx.arc(x, y, 1 + p.z * 1.6, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
 
     function fit() {
       const r = cv.getBoundingClientRect();
       W = r.width || 200;
       H = r.height || 200;
+      // Assigning width/height wipes the bitmap AND the transform, so the
+      // static (reduced-motion) field must be repainted right here — the rAF
+      // loop is not running to do it on the next frame.
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!animate) draw(0);
     }
     fit();
-
-    // r/s are stored as fractions + radians-per-second so the field looks the
-    // same at any canvas size and runs at the same speed on any refresh rate.
-    const ps = Array.from({ length: PARTICLES }, () => ({
-      a: Math.random() * Math.PI * 2,
-      r: 0.16 + Math.random() * 0.34,
-      s: 0.25 + Math.random() * 0.75,
-      z: Math.random(),
-    }));
-
-    function draw(dt) {
-      const base = Math.min(W, H);
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = tintRef.current;
-      for (const p of ps) {
-        p.a += p.s * dt;
-        const rr = p.r * base;
-        const x = W / 2 + Math.cos(p.a) * rr;
-        const y = H / 2 + Math.sin(p.a) * rr * 0.6;
-        ctx.globalAlpha = 0.3 + p.z * 0.6;
-        ctx.beginPath();
-        ctx.arc(x, y, 1 + p.z * 1.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
 
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
     if (ro) ro.observe(cv);
@@ -90,8 +111,6 @@ function ParticleField({ tint, animate }) {
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
-    } else {
-      draw(0); // reduced motion: one static frame, still on-brand
     }
 
     return () => {
@@ -99,7 +118,7 @@ function ParticleField({ tint, animate }) {
       if (ro) ro.disconnect();
       window.removeEventListener('resize', fit);
     };
-  }, [animate]);
+  }, [animate, tintRef]);
 
   return <canvas ref={cvRef} className="herofield" aria-hidden="true" />;
 }
@@ -126,12 +145,27 @@ export default function AgentHero({ agent, sessions, tokens, tokenUnit, usage, s
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const animate = level !== 'off' && !reduced;
 
+  const tileRef = useRef(null);
+  const tintRef = useRef('#F5B33F');
+  // Resolve --hero-tint off the tile itself, not the root: it is declared on
+  // .tile.hero and may be `var(--amber)`, which only substitutes in that
+  // context. Runs after every render, so an accent or theme change lands in
+  // the ref and the very next animation frame paints the new colour.
+  useLayoutEffect(() => {
+    const el = tileRef.current;
+    if (!el || typeof getComputedStyle !== 'function') return;
+    const v = getComputedStyle(el).getPropertyValue('--hero-tint').trim();
+    if (v) tintRef.current = v;
+  });
+
   return (
-    <div className="tile hero" style={{ '--hero-tint': meta.tint }}>
+    <div className="tile hero" ref={tileRef} style={{ '--hero-tint': meta.tint }}>
       <div className="k">{meta.name} · {meta.org}</div>
       <div className="herostage">
-        <ParticleField tint={meta.tint} animate={animate} />
-        <div className="heromono mono">{meta.mono}</div>
+        <ParticleField tintRef={tintRef} animate={animate} />
+        {/* Decorative: the agent is already named in the label above, and a
+            screen reader announcing "{}" is noise. */}
+        <div className="heromono mono" aria-hidden="true">{meta.mono}</div>
       </div>
       <div className="herostats">
         <Stat label="Sessions" value={sessions} />

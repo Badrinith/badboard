@@ -50,7 +50,8 @@ test('hero shows the active agent monogram, tint and live stats', async () => {
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument());
 
   const hero = container.querySelector('.tile.hero');
-  expect(hero.style.getPropertyValue('--hero-tint')).toBe('#F5B33F');
+  // Claude defers to --amber so a Settings accent still tints the hero.
+  expect(hero.style.getPropertyValue('--hero-tint')).toBe('var(--amber)');
   expect(container.querySelector('.heromono').textContent).toBe('C');
   expect(screen.getByText('Claude · Anthropic')).toBeInTheDocument();
   expect(screen.getByText('62%')).toBeInTheDocument();
