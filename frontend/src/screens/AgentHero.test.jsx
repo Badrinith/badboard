@@ -8,12 +8,17 @@ const STATS = {
   usage: { value: '24%', label: 'weekly' }, spend: '$0.00', spendNote: 'July spend',
 };
 
-function mount(props = {}, motion = 'full') {
-  return render(
+function tree(props = {}, motion = 'full') {
+  return (
     <MotionProvider initialLevel={motion}>
       <AgentHero agent="claude" {...STATS} {...props} />
-    </MotionProvider>,
+    </MotionProvider>
   );
+}
+
+function mount(props = {}, motion = 'full') {
+  const view = render(tree(props, motion));
+  return { ...view, show: (next) => view.rerender(tree(next, motion)) };
 }
 
 afterEach(() => { vi.restoreAllMocks(); });
@@ -90,6 +95,47 @@ test('reduced motion paints a static frame and repaints it after a resize', () =
   expect(ctx.countOf('arc')).toBe(afterMount + 90);
   // the refit really did reset the bitmap, and the repaint followed it
   expect(ctx.countOf('setTransform')).toBe(2);
+});
+
+// Regression: with motion off nothing repaints on an agent switch — the field
+// effect only re-runs on `animate`/`tintRef`, both stable — so the hero kept the
+// previous agent's colour until the next resize happened to refit the canvas.
+test('reduced motion recolours the static field when the agent switches', () => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
+  const { container, show } = mount({}, 'off');
+  const ctx = container.querySelector('canvas').getContext('2d');
+
+  const afterMount = ctx.countOf('arc');
+  expect(afterMount).toBe(90);
+  expect(ctx.fillStyle).toBe('#F5B33F');
+
+  act(() => { show({ agent: 'codex' }); });
+  expect(ctx.countOf('arc')).toBe(afterMount + 90); // repainted, no resize needed
+  expect(ctx.fillStyle).toBe('#5EE6A8');
+
+  act(() => { show({ agent: 'gemini' }); });
+  expect(ctx.countOf('arc')).toBe(afterMount + 180);
+  expect(ctx.fillStyle).toBe('#8B93FF');
+
+  // ...and re-rendering with the same agent does not queue a redundant repaint
+  act(() => { show({ agent: 'gemini', sessions: '65' }); });
+  expect(ctx.countOf('arc')).toBe(afterMount + 180);
+});
+
+// Regression: where @property is unsupported an unregistered custom property
+// computes to its literal token, so --hero-tint reads back as the string
+// "var(--amber)" — an invalid fillStyle that paints every particle black. jsdom
+// resolves custom properties exactly that way, so this is the real fallback.
+test('an unsubstituted var() tint is rejected in favour of the last good colour', () => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
+  const { container, show } = mount({ agent: 'codex' }, 'off');
+  const ctx = container.querySelector('canvas').getContext('2d');
+  expect(ctx.fillStyle).toBe('#5EE6A8');
+
+  // Claude's tint is `var(--amber)`; unsubstituted it must not reach fillStyle.
+  act(() => { show({ agent: 'claude' }); });
+  expect(ctx.fillStyle).not.toContain('var(');
+  expect(ctx.fillStyle).toBe('#5EE6A8');
 });
 
 test('the monogram is hidden from assistive tech, the agent name is not', () => {

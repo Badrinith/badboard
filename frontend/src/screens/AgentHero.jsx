@@ -54,8 +54,10 @@ export function particlePoint(p, w, h) {
  * changing the accent) recolours the swarm on the very next frame without
  * tearing down the animation loop or reseeding particle positions.
  */
-function ParticleField({ tintRef, animate }) {
+function ParticleField({ tintRef, animate, agent }) {
   const cvRef = useRef(null);
+  const drawRef = useRef(null);
+  const paintedAgent = useRef(agent);
 
   useEffect(() => {
     const cv = cvRef.current;
@@ -81,6 +83,7 @@ function ParticleField({ tintRef, animate }) {
       }
       ctx.globalAlpha = 1;
     }
+    drawRef.current = draw;
 
     function fit() {
       const r = cv.getBoundingClientRect();
@@ -117,8 +120,21 @@ function ParticleField({ tintRef, animate }) {
       if (raf) cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
       window.removeEventListener('resize', fit);
+      drawRef.current = null;
     };
   }, [animate, tintRef]);
+
+  // With motion off there is no rAF loop to pick up a new tint, and the effect
+  // above does not re-run on an agent switch (`tintRef` is stable, `animate`
+  // unchanged) — so the field would keep the previous agent's colour until the
+  // next resize. Repaint the static frame explicitly instead. The mount paint
+  // is already done by fit(), hence the last-painted-agent guard.
+  useEffect(() => {
+    if (animate) return;
+    if (paintedAgent.current === agent) return;
+    paintedAgent.current = agent;
+    drawRef.current?.(0);
+  }, [animate, agent]);
 
   return <canvas ref={cvRef} className="herofield" aria-hidden="true" />;
 }
@@ -155,14 +171,18 @@ export default function AgentHero({ agent, sessions, tokens, tokenUnit, usage, s
     const el = tileRef.current;
     if (!el || typeof getComputedStyle !== 'function') return;
     const v = getComputedStyle(el).getPropertyValue('--hero-tint').trim();
-    if (v) tintRef.current = v;
+    // Where @property is unsupported, an unregistered custom property computes
+    // to its literal token — so this can come back as the string "var(--amber)",
+    // which is an invalid fillStyle and paints the particles black. Keep the
+    // last known-good colour rather than poisoning the ref.
+    if (v && !v.startsWith('var(')) tintRef.current = v;
   });
 
   return (
     <div className="tile hero" ref={tileRef} style={{ '--hero-tint': meta.tint }}>
       <div className="k">{meta.name} · {meta.org}</div>
       <div className="herostage">
-        <ParticleField tintRef={tintRef} animate={animate} />
+        <ParticleField tintRef={tintRef} animate={animate} agent={agent} />
         {/* Decorative: the agent is already named in the label above, and a
             screen reader announcing "{}" is noise. */}
         <div className="heromono mono" aria-hidden="true">{meta.mono}</div>

@@ -11,7 +11,8 @@
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:frontend\"",
     "build:frontend": "npm --prefix frontend run build",
     "start": "npm run build:frontend && node server/index.js",
-    "test": "jest"
+    "test": "jest",
+    "test:all": "npm test && npm --prefix frontend test"
   },
   "keywords": [],
   "author": "",

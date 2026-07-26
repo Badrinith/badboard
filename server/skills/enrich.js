@@ -9,16 +9,28 @@ const { familyFor } = require('./family');
 function buildSkillLinks(sessions, options = 40) {
   const { maxEdges = 40, keepIds = null } = typeof options === 'number' ? { maxEdges: options } : options;
   const weights = new Map();
+  const pairs = (n) => (n * (n - 1)) / 2;
+  let candidates = 0;
+  let kept = 0;
   for (const s of sessions) {
-    const ids = Object.keys(s.skills || {})
+    const all = Object.keys(s.skills || {});
+    const ids = all
       .filter((id) => !keepIds || keepIds.has(id))
       .sort();
+    candidates += pairs(all.length);
+    kept += pairs(ids.length);
     for (let i = 0; i < ids.length; i++) {
       for (let j = i + 1; j < ids.length; j++) {
         const key = `${ids[i]}\t${ids[j]}`;
         weights.set(key, (weights.get(key) || 0) + 1);
       }
     }
+  }
+  // A near-total wipeout almost always means the catalog and the sessions
+  // disagree about skill id namespacing, not that the skills really are
+  // unrelated — surface it instead of silently returning an empty constellation.
+  if (keepIds && candidates > 0 && kept < candidates * 0.1) {
+    console.warn(`buildSkillLinks: keepIds filter dropped ${candidates - kept}/${candidates} candidates — check skill id namespacing`);
   }
   return Array.from(weights.entries())
     .map(([key, weight]) => {
