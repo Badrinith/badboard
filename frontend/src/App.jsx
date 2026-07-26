@@ -5,7 +5,7 @@ import TopBar from './shell/TopBar';
 import ErrorBoundary from './shell/ErrorBoundary';
 import { MotionProvider, useMotionLevel } from './motion/MotionProvider';
 import { useTheme } from './theme/useTheme';
-import { fetchConfig, saveConfig } from './api';
+import { fetchConfig, saveConfig, fetchAgents, fetchOpenAIUsage } from './api';
 import Overview from './screens/Overview';
 import Projects from './screens/Projects';
 import Board from './screens/Board';
@@ -31,8 +31,34 @@ function AppShell() {
   const [active, setActive] = useState('board');
   const [agent, setAgent] = useState('claude');
   const [config, setConfig] = useState(null);
+  const [agents, setAgents] = useState([]);
+  const [openaiUsage, setOpenaiUsage] = useState(null);
   const { mode, setMode, toggle } = useTheme('dark');
   const { setLevel } = useMotionLevel();
+
+  // Poll the agents endpoint so the usage gauge tracks the live provider window
+  // (e.g. real OpenAI usage for Codex) and refreshes as sessions accrue.
+  useEffect(() => {
+    let alive = true;
+    const load = () => fetchAgents().then((a) => { if (alive) setAgents(a); }).catch(() => {});
+    load();
+    const timer = setInterval(load, 60000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+
+  // When Codex is the active agent, pull real OpenAI account spend (Costs API).
+  // Only fetch for Codex so we never hit OpenAI while viewing Claude/Gemini.
+  useEffect(() => {
+    if (agent !== 'codex') { setOpenaiUsage(null); return undefined; }
+    let alive = true;
+    const load = () => fetchOpenAIUsage().then((u) => { if (alive) setOpenaiUsage(u); }).catch(() => {});
+    load();
+    const timer = setInterval(load, 300000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [agent]);
+
+  const activeAgent = agents.find((a) => a.id === agent);
+  const usage = activeAgent && activeAgent.usage;
 
   function applyConfig(cfg) {
     setConfig(cfg);
@@ -86,7 +112,13 @@ function AppShell() {
       <div className="app">
         <NavRail active={active} onNavigate={setActive} enabled={enabled} />
         <div className="main">
-          <TopBar agent={agent} onAgent={(id) => handleSaveConfig({ agent: id })} windowPct={62} onToggleTheme={toggle} />
+          <TopBar
+            agent={agent}
+            onAgent={(id) => handleSaveConfig({ agent: id })}
+            usage={usage}
+            openaiUsage={openaiUsage}
+            onToggleTheme={toggle}
+          />
           <div className="canvas">
             <section className="screen active" key={`${active}-${agent}`}>
               <ErrorBoundary>

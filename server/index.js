@@ -5,6 +5,7 @@ const boardRouter = require('./routes/board');
 const configRouter = require('./routes/config');
 const overviewRouter = require('./routes/overview');
 const agentsRouter = require('./routes/agents');
+const usageRouter = require('./routes/usage');
 const projectsRouter = require('./routes/projects');
 
 const app = express();
@@ -19,6 +20,7 @@ app.use('/api/board', boardRouter);
 app.use('/api/config', configRouter);
 app.use('/api/overview', overviewRouter);
 app.use('/api/agents', agentsRouter);
+app.use('/api/usage', usageRouter);
 
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'dist')));
 app.get(/^(?!\/api)/, (req, res, next) => {

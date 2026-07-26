@@ -84,6 +84,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .gauge small{font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.2}
 .gauge b{font-size:12px}
 
+/* OpenAI live-spend chip (Codex only) — mirrors the gauge chrome */
+.spend{display:flex;align-items:center;padding:5px 12px;border:1px solid var(--line);border-radius:10px;background:var(--elev)}
+.spend small{font-family:var(--mono);font-size:10px;color:var(--faint);line-height:1.2}
+.spend b{font-size:12px;color:var(--codex,#5EE6A8)}
+.spend--empty b{color:var(--faint);font-weight:600}
+
 /* canvas */
 .canvas{overflow-y:auto;padding:26px 30px 60px}
 .screen{display:none;animation:enter .5s var(--e)}
